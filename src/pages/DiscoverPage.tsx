@@ -32,7 +32,7 @@ const PANORAMIC_SCENES = [
       en: '134 monumental sandstone columns illuminated through clerestory stone grilles.',
     },
     image: '/src/assets/images/karnak_hypostyle_1796815644898.jpg',
-    siteId: 'karnak',
+    siteId: 'karnak-temple',
   },
   {
     id: 'abu-simbel',

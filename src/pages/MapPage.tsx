@@ -1,21 +1,22 @@
-import React, { useMemo, useState } from 'react';
-import { ExternalLink, MapPin, Navigation, RotateCcw, Search, ZoomIn, ZoomOut } from 'lucide-react';
-import { ARCHAEOLOGICAL_SITES, GOVERNORATES_LIST } from '../data/sites';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BookOpen,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Navigation,
+  Route,
+  Search,
+  X,
+} from 'lucide-react';
+import { ARCHAEOLOGICAL_SITES, GEOGRAPHIC_ROUTES, GOVERNORATES_LIST } from '../data/sites';
+import { ERAS } from '../data/eras';
 import { CATEGORY_LABELS } from '../i18n/translations';
 import { useApp } from '../context/AppContext';
 import { SafeImage } from '../components/SafeImage';
+import { EgyptSatelliteMap } from '../components/EgyptSatelliteMap';
+import { filterSites, formatCoordinates, getRouteGeometry } from '../utils/mapLogic';
 import type { SiteCategory } from '../types';
-
-// Project geographic lat/lng within Egypt (21.5N..31.8N, 24.8E..36.9E) onto 500x540 SVG canvas
-function projectEgypt(lat: number, lng: number): { x: number; y: number } {
-  const minLng = 24.8;
-  const maxLng = 36.8;
-  const minLat = 21.5;
-  const maxLat = 31.8;
-  const x = ((lng - minLng) / (maxLng - minLng)) * 440 + 30;
-  const y = ((maxLat - lat) / (maxLat - minLat)) * 480 + 30;
-  return { x, y };
-}
 
 const CATEGORIES: Array<'all' | SiteCategory> = [
   'all',
@@ -29,26 +30,31 @@ const CATEGORIES: Array<'all' | SiteCategory> = [
 ];
 
 export const MapPage: React.FC = () => {
-  const { lang, selectedSiteId, setSelectedSiteId } = useApp();
+  const { lang, selectedSiteId, setSelectedSiteId, navigate } = useApp();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | SiteCategory>('all');
   const [governorate, setGovernorate] = useState('all');
-  const [zoom, setZoom] = useState(1);
+  const [eraFilter, setEraFilter] = useState('all');
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [focusRequestTick, setFocusRequestTick] = useState(() => (selectedSiteId ? 1 : 0));
 
-  const filteredSites = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return ARCHAEOLOGICAL_SITES.filter((site) => {
-      if (category !== 'all' && site.category !== category) return false;
-      if (governorate !== 'all' && site.governorateId !== governorate) return false;
-      if (!q) return true;
-      return (
-        site.nameAr.toLowerCase().includes(q) ||
-        site.nameEn.toLowerCase().includes(q) ||
-        site.governorate.ar.toLowerCase().includes(q) ||
-        site.governorate.en.toLowerCase().includes(q)
-      );
-    });
-  }, [search, category, governorate]);
+  const detailsCardRef = useRef<HTMLDivElement | null>(null);
+
+  const eraOptions = useMemo(() => {
+    const represented = new Set(ARCHAEOLOGICAL_SITES.map((s) => s.eraId));
+    return ERAS.filter((era) => represented.has(era.id));
+  }, []);
+
+  const filteredSites = useMemo(
+    () =>
+      filterSites(ARCHAEOLOGICAL_SITES, {
+        search,
+        category,
+        governorate,
+        eraId: eraFilter,
+      }),
+    [search, category, governorate, eraFilter],
+  );
 
   const activeSite = useMemo(() => {
     if (selectedSiteId) {
@@ -58,41 +64,99 @@ export const MapPage: React.FC = () => {
     return filteredSites[0] ?? null;
   }, [filteredSites, selectedSiteId]);
 
+  const activeRoute = useMemo(
+    () => GEOGRAPHIC_ROUTES.find((r) => r.id === selectedRouteId) ?? null,
+    [selectedRouteId],
+  );
+
+  const activeRouteGeometry = useMemo(
+    () => (activeRoute ? getRouteGeometry(activeRoute, ARCHAEOLOGICAL_SITES) : null),
+    [activeRoute],
+  );
+
+  // Trigger map focus if page opened via deep-link with a selectedSiteId
+  useEffect(() => {
+    if (selectedSiteId) {
+      setFocusRequestTick((t) => t + 1);
+    }
+  }, [selectedSiteId]);
+
+  const handleSelectFromDirectory = (siteId: string) => {
+    setSelectedSiteId(siteId);
+    setFocusRequestTick((t) => t + 1);
+  };
+
+  const handleInspectDetails = (siteId: string) => {
+    setSelectedSiteId(siteId);
+    detailsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  const hasActiveFilters =
+    search.trim().length > 0 ||
+    category !== 'all' ||
+    governorate !== 'all' ||
+    eraFilter !== 'all';
+
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-8">
       {/* Header */}
       <div className="space-y-2 border-b border-white/10 pb-6">
-        <div className="text-xs font-medium text-[#E5C158]">EXPLORE EGYPT · خريطة مصر التفاعلية</div>
+        <div className="text-xs font-medium text-[#E5C158]">
+          EXPLORE EGYPT · خريطة مصر الجغرافية بالأقمار الصناعية
+        </div>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
-          {lang === 'ar' ? 'اكتشف مصر والمواقع الأثرية' : 'Explore Egypt – Archaeological Map'}
+          {lang === 'ar' ? 'اكتشف مصر والمواقع الأثرية' : 'Explore Egypt – Satellite Archaeological Map'}
         </h1>
-        <p className="text-sm text-[#BCAE93] max-w-2xl">
+        <p className="text-sm text-[#BCAE93] max-w-3xl">
           {lang === 'ar'
-            ? 'خريطة تفاعلية دقيقة بالإحداثيات الحقيقية لاستكشاف الأهرامات والمعابد والمقابر والمتاحف والتراث الإسلامي والقبطي والحديث.'
-            : 'Interactive map with verified coordinates to explore pyramids, temples, tombs, museums, Islamic, Coptic, and modern landmarks.'}
+            ? 'خريطة جغرافية حقيقية لمصر بصور الأقمار الصناعية (Esri World Imagery) وطبقة OpenStreetMap للأسماء والطرق، تتيح استكشاف المواقع الأثرية بإحداثياتها الدقيقة ومساراتها الجغرافية وربطها مباشرة بالعصور التاريخية.'
+            : 'Real interactive satellite map of Egypt powered by Esri World Imagery and OpenStreetMap overlays, linking verified monument coordinates directly to Historical Eras and Timeline dossiers.'}
         </p>
       </div>
 
-      {/* Filter & Search Bar */}
+      {/* Filter, Search & Era Controls */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8E826D] absolute top-1/2 -translate-y-1/2 start-3.5" aria-hidden="true" />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div className="relative md:col-span-6">
+            <Search
+              className="w-4 h-4 text-[#8E826D] absolute top-1/2 -translate-y-1/2 start-3.5"
+              aria-hidden="true"
+            />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label={lang === 'ar' ? 'ابحث عن موقع أثري' : 'Search archaeological site'}
-              placeholder={lang === 'ar' ? 'ابحث عن معلم أو محافظة...' : 'Search site or governorate...'}
+              placeholder={
+                lang === 'ar'
+                  ? 'ابحث عن معلم أثري أو محافظة أو عصر...'
+                  : 'Search monument, governorate, or era...'
+              }
               className="w-full rounded-xl border border-white/15 bg-[#11151E] ps-10 pe-4 py-2.5 text-sm text-[#F5EFE2] placeholder:text-[#8E826D] focus:border-[#D4AF37] focus:outline-none"
             />
           </div>
 
           <select
+            value={eraFilter}
+            onChange={(e) => setEraFilter(e.target.value)}
+            aria-label={lang === 'ar' ? 'تصفية حسب العصر التاريخي' : 'Filter by historical era'}
+            className="md:col-span-3 rounded-xl border border-white/15 bg-[#11151E] px-3.5 py-2.5 text-sm text-[#F5EFE2] focus:border-[#D4AF37] focus:outline-none"
+          >
+            <option value="all">
+              {lang === 'ar' ? 'جميع العصور التاريخية' : 'All Historical Eras'}
+            </option>
+            {eraOptions.map((era) => (
+              <option key={era.id} value={era.id}>
+                {era.name[lang]}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={governorate}
             onChange={(e) => setGovernorate(e.target.value)}
             aria-label={lang === 'ar' ? 'تصفية حسب المحافظة' : 'Filter by governorate'}
-            className="rounded-xl border border-white/15 bg-[#11151E] px-4 py-2.5 text-sm text-[#F5EFE2] focus:border-[#D4AF37] focus:outline-none"
+            className="md:col-span-3 rounded-xl border border-white/15 bg-[#11151E] px-3.5 py-2.5 text-sm text-[#F5EFE2] focus:border-[#D4AF37] focus:outline-none"
           >
             {GOVERNORATES_LIST.map((g) => (
               <option key={g.id} value={g.id}>
@@ -103,191 +167,154 @@ export const MapPage: React.FC = () => {
         </div>
 
         {/* Category Segmented Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORIES.map((cat) => {
-            const active = category === cat;
-            const label =
-              cat === 'all'
-                ? lang === 'ar'
-                  ? 'جميع التصنيفات'
-                  : 'All Categories'
-                : CATEGORY_LABELS[cat][lang];
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#D4AF37] text-[#090B0F] font-bold'
-                    : 'bg-[#11151E] border border-white/10 text-[#D9CEB8] hover:border-[#D4AF37]/50'
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => {
+              const active = category === cat;
+              const label =
+                cat === 'all'
+                  ? lang === 'ar'
+                    ? 'جميع التصنيفات'
+                    : 'All Categories'
+                  : CATEGORY_LABELS[cat][lang];
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#D4AF37] text-[#090B0F] font-bold'
+                      : 'bg-[#11151E] border border-white/10 text-[#D9CEB8] hover:border-[#D4AF37]/50'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setCategory('all');
+                setGovernorate('all');
+                setEraFilter('all');
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-[#E5C158] hover:border-[#D4AF37] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{lang === 'ar' ? 'مسح التصفية' : 'Clear Filters'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Documented Geographic Corridors / Routes Bar */}
+        <div className="rounded-xl border border-white/10 bg-[#11151E] p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#E5C158]">
+              <Route className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {lang === 'ar'
+                  ? 'المسارات الأثرية والجغرافية الموثقة'
+                  : 'Verified Geographical Heritage Corridors'}
+              </span>
+            </div>
+            {activeRouteGeometry && activeRoute && (
+              <span className="text-[11px] font-mono-num text-[#60A5FA]">
+                {lang === 'ar'
+                  ? `${activeRouteGeometry.resolvedSites.length} محطات · المسافة الجوية ${activeRouteGeometry.totalKm} كم`
+                  : `${activeRouteGeometry.resolvedSites.length} stops · ${activeRouteGeometry.totalKm} km corridor`}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedRouteId(null)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                selectedRouteId === null
+                  ? 'bg-white/15 text-[#F5EFE2] border border-white/25'
+                  : 'bg-black/25 border border-white/10 text-[#BCAE93] hover:border-white/25'
+              }`}
+            >
+              {lang === 'ar' ? 'عرض المواقع فقط' : 'Sites Only'}
+            </button>
+            {GEOGRAPHIC_ROUTES.map((route) => {
+              const active = selectedRouteId === route.id;
+              return (
+                <button
+                  key={route.id}
+                  type="button"
+                  onClick={() => setSelectedRouteId(active ? null : route.id)}
+                  className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'border border-[#D4AF37] bg-[#D4AF37]/15 text-[#E5C158] font-semibold'
+                      : 'border border-white/10 bg-black/25 text-[#D9CEB8] hover:border-[#D4AF37]/40'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: route.color }}
+                    aria-hidden="true"
+                  />
+                  <span>{route.name[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeRoute && (
+            <p className="text-xs text-[#BCAE93] leading-relaxed border-t border-white/10 pt-2">
+              {activeRoute.description[lang]}
+            </p>
+          )}
         </div>
       </div>
 
-      {/* Map + Details Split */}
+      {/* Real Satellite Map + Details Card Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Vector Egypt Map Canvas */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#D4AF37]/25 bg-[#0C1018] p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#8E826D] font-mono-num">
-              {lang === 'ar'
-                ? `المواقع المعروضة: ${filteredSites.length}`
-                : `Displayed sites: ${filteredSites.length}`}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.max(0.9, Number((z - 0.2).toFixed(2))))}
-                aria-label={lang === 'ar' ? 'تصغير الخريطة' : 'Zoom out map'}
-                className="p-1.5 rounded-lg border border-white/15 bg-[#11151E] text-[#E8D8B8] hover:border-[#D4AF37] cursor-pointer"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoom(1)}
-                aria-label={lang === 'ar' ? 'إعادة ضبط الخريطة' : 'Reset zoom'}
-                className="p-1.5 rounded-lg border border-white/15 bg-[#11151E] text-[#E8D8B8] hover:border-[#D4AF37] cursor-pointer"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoom((z) => Math.min(2, Number((z + 0.2).toFixed(2))))}
-                aria-label={lang === 'ar' ? 'تكبير الخريطة' : 'Zoom in map'}
-                className="p-1.5 rounded-lg border border-white/15 bg-[#11151E] text-[#E8D8B8] hover:border-[#D4AF37] cursor-pointer"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="relative aspect-[5/5.4] w-full overflow-auto rounded-xl border border-white/10 bg-[#080B12]">
-            <svg
-              viewBox="0 0 500 540"
-              className="w-full h-full transition-transform duration-200 origin-center"
-              style={{ transform: `scale(${zoom})` }}
-              role="img"
-              aria-label={lang === 'ar' ? 'خريطة مصر الأثرية' : 'Archaeological Map of Egypt'}
-            >
-              {/* Subtle Coordinate Graticule */}
-              <g stroke="rgba(255,255,255,0.04)" strokeWidth="1">
-                {[100, 200, 300, 400].map((v) => (
-                  <React.Fragment key={v}>
-                    <line x1={v} y1="0" x2={v} y2="540" />
-                    <line x1="0" y1={v} x2="500" y2={v} />
-                  </React.Fragment>
-                ))}
-              </g>
-
-              {/* Egypt Mainland & Sinai Silhouette (Schematic Geographic Borders) */}
-              <path
-                d="M 42 54 L 185 68 L 222 52 L 265 44 L 308 58 L 352 62 L 368 78 L 350 112 L 362 155 L 330 198 L 318 145 L 298 115 L 314 176 L 360 278 L 412 405 L 442 508 L 38 508 Z"
-                fill="#141923"
-                stroke="#D4AF37"
-                strokeOpacity="0.35"
-                strokeWidth="1.5"
-              />
-              {/* Sinai Peninsula */}
-              <path
-                d="M 306 58 L 368 72 L 392 128 L 368 188 L 348 164 L 328 116 L 306 96 Z"
-                fill="#171D2A"
-                stroke="#D4AF37"
-                strokeOpacity="0.35"
-                strokeWidth="1.2"
-              />
-
-              {/* Nile River & Delta */}
-              <path
-                d="M 275 508 C 266 445, 298 400, 315 352 C 330 308, 300 265, 265 220 C 254 185, 268 148, 266 112"
-                fill="none"
-                stroke="#2563EB"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-              {/* Rosetta & Damietta Delta Branches */}
-              <path
-                d="M 266 112 C 248 84, 232 68, 224 54 M 266 112 C 284 82, 296 64, 304 54"
-                fill="none"
-                stroke="#2563EB"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-              {/* Fayoum Basin */}
-              <circle cx="246" cy="148" r="8" fill="#1E3A8A" opacity="0.65" />
-
-              {/* Sea Labels */}
-              <text x="155" y="34" fill="#64748B" fontSize="11" textAnchor="middle">
-                {lang === 'ar' ? 'البحر المتوسط' : 'Mediterranean Sea'}
-              </text>
-              <text x="415" y="320" fill="#64748B" fontSize="11" textAnchor="middle" transform="rotate(62 415 320)">
-                {lang === 'ar' ? 'البحر الأحمر' : 'Red Sea'}
-              </text>
-
-              {/* Archaeological Site Pins */}
-              {filteredSites.map((site) => {
-                const { x, y } = projectEgypt(site.lat, site.lng);
-                const isSelected = activeSite?.id === site.id;
-                return (
-                  <g
-                    key={site.id}
-                    transform={`translate(${x}, ${y})`}
-                    onClick={() => setSelectedSiteId(site.id)}
-                    className="cursor-pointer"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={lang === 'ar' ? site.nameAr : site.nameEn}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedSiteId(site.id);
-                      }
-                    }}
-                  >
-                    <circle
-                      r={isSelected ? 11 : 6.5}
-                      fill={isSelected ? '#E5C158' : '#2563EB'}
-                      stroke="#090B0F"
-                      strokeWidth="2"
-                    />
-                    {isSelected && (
-                      <circle
-                        r="16"
-                        fill="none"
-                        stroke="#E5C158"
-                        strokeWidth="1.2"
-                        opacity="0.7"
-                      />
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
+        {/* Leaflet Real Satellite Map */}
+        <div className="lg:col-span-7">
+          <EgyptSatelliteMap
+            sites={filteredSites}
+            allSites={ARCHAEOLOGICAL_SITES}
+            activeSiteId={activeSite?.id ?? null}
+            focusRequestTick={focusRequestTick}
+            activeRoute={activeRoute}
+            lang={lang}
+            onSelectSite={(id) => setSelectedSiteId(id)}
+            onInspectSiteDetails={handleInspectDetails}
+            onOpenAcademy={(eraId) => navigate('academy', { eraId })}
+            onOpenTimeline={(eraId) => navigate('timeline', { eraId })}
+          />
         </div>
 
-        {/* Selected Site Card + Directory List */}
-        <div className="lg:col-span-5 space-y-5">
+        {/* Selected Site Dossier Card + Directory List */}
+        <div ref={detailsCardRef} className="lg:col-span-5 space-y-5">
           {activeSite ? (
             <div className="rounded-2xl border border-[#D4AF37]/35 bg-[#11151E] overflow-hidden">
               {activeSite.image && (
-                <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10">
+                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10">
                   <SafeImage
                     src={activeSite.image}
                     alt={lang === 'ar' ? activeSite.nameAr : activeSite.nameEn}
+                    fallbackLabel={lang === 'ar' ? activeSite.nameAr : activeSite.nameEn}
                     className="w-full h-full object-cover"
                   />
+                  {activeSite.imageSource && (
+                    <span className="absolute bottom-2 end-2 rounded bg-black/75 border border-white/10 px-2 py-0.5 text-[10px] text-[#D9CEB8] font-mono-num">
+                      {activeSite.imageSource}
+                    </span>
+                  )}
                 </div>
               )}
               <div className="p-6 space-y-4">
                 <div className="space-y-1">
-                  <div className="text-xs text-[#E5C158]">
+                  <div className="text-xs text-[#E5C158] font-semibold">
                     {CATEGORY_LABELS[activeSite.category][lang]} · {activeSite.governorate[lang]}
                   </div>
                   <h2 className="font-display text-2xl font-bold text-[#F5EFE2]">
@@ -298,11 +325,9 @@ export const MapPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="text-xs font-mono-num text-[#BCAE93] border-y border-white/10 py-2.5 flex items-center justify-between">
-                  <span>{activeSite.era[lang]}</span>
-                  <span>
-                    {activeSite.lat.toFixed(4)}° N, {activeSite.lng.toFixed(4)}° E
-                  </span>
+                <div className="text-xs font-mono-num text-[#BCAE93] border-y border-white/10 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[#60A5FA] font-sans font-semibold">{activeSite.era[lang]}</span>
+                  <span>{formatCoordinates(activeSite.lat, activeSite.lng, lang)}</span>
                 </div>
 
                 <p className="text-sm text-[#D9CEB8] leading-relaxed">
@@ -316,22 +341,39 @@ export const MapPage: React.FC = () => {
                   {activeSite.visitorInfo[lang]}
                 </div>
 
-                <div className="flex flex-wrap gap-2.5 pt-1">
+                {/* Academy, Timeline & Official Portal Actions */}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate('academy', { eraId: activeSite.eraId })}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-2 text-xs font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'ادرس العصر بالأكاديمية' : 'Study in Academy'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('timeline', { eraId: activeSite.eraId })}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#F5EFE2] hover:border-[#D4AF37] cursor-pointer"
+                  >
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'الخط الزمني' : 'Timeline'}</span>
+                  </button>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${activeSite.lat},${activeSite.lng}`}
+                    href={`https://www.openstreetmap.org/?mlat=${activeSite.lat}&mlon=${activeSite.lng}#map=16/${activeSite.lat}/${activeSite.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#F5EFE2] hover:border-[#D4AF37]"
                   >
                     <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{lang === 'ar' ? 'فتح الاتجاهات على الخرائط' : 'Open Directions'}</span>
+                    <span>{lang === 'ar' ? 'عرض على OpenStreetMap' : 'OpenStreetMap'}</span>
                   </a>
                   {activeSite.officialUrl && (
                     <a
                       href={activeSite.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-4 py-2 text-xs font-semibold text-[#F5EFE2] hover:border-[#D4AF37]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3.5 py-2 text-xs font-semibold text-[#F5EFE2] hover:border-[#D4AF37]"
                     >
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{lang === 'ar' ? 'الموقع الرسمي' : 'Official Portal'}</span>
@@ -347,17 +389,22 @@ export const MapPage: React.FC = () => {
           )}
 
           {/* Scrollable Directory of Filtered Sites */}
-          <div className="rounded-2xl border border-white/10 bg-[#11151E] p-4 space-y-2 max-h-72 overflow-y-auto">
-            <h3 className="text-xs font-semibold text-[#8E826D] px-2">
-              {lang === 'ar' ? 'قائمة المواقع' : 'Sites Directory'}
-            </h3>
+          <div className="rounded-2xl border border-white/10 bg-[#11151E] p-4 space-y-2 max-h-80 overflow-y-auto">
+            <div className="flex items-center justify-between px-2">
+              <h3 className="text-xs font-semibold text-[#8E826D]">
+                {lang === 'ar' ? 'دليل المواقع الأثرية' : 'Sites Directory'}
+              </h3>
+              <span className="text-[11px] font-mono-num text-[#E5C158]">
+                {filteredSites.length} / {ARCHAEOLOGICAL_SITES.length}
+              </span>
+            </div>
             {filteredSites.map((site) => {
               const active = activeSite?.id === site.id;
               return (
                 <button
                   key={site.id}
                   type="button"
-                  onClick={() => setSelectedSiteId(site.id)}
+                  onClick={() => handleSelectFromDirectory(site.id)}
                   className={`w-full text-start rounded-lg px-3 py-2 text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#D4AF37]/15 text-[#E5C158] font-semibold'

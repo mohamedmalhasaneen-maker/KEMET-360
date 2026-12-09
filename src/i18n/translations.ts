@@ -16,6 +16,8 @@ export const PRIMARY_NAV: NavItem[] = [
 export const SECONDARY_NAV: NavItem[] = [
   { id: 'timeline', label: { ar: 'الخط الزمني', en: 'Timeline' } },
   { id: 'kings', label: { ar: 'الملوك والشخصيات', en: 'Kings & Figures' } },
+  { id: 'galleries', label: { ar: 'معارض الصور', en: 'Galleries' } },
+  { id: 'images-library', label: { ar: 'مكتبة الصور والوزارة', en: 'Monuments Catalog' } },
   { id: 'quest', label: { ar: 'مغامرات عبر الزمن', en: 'Egypt Quest' } },
   { id: 'discover', label: { ar: 'السياحة الثقافية', en: 'Discover Egypt' } },
   { id: 'about', label: { ar: 'من نحن والتوثيق', en: 'About & Docs' } },

@@ -10,6 +10,8 @@ export type PageId =
   | 'historian'
   | 'quest'
   | 'discover'
+  | 'galleries'
+  | 'images-library'
   | 'about';
 
 export interface BilingualText {
@@ -29,6 +31,20 @@ export interface QuizQuestion {
   source: BilingualText;
 }
 
+export interface EraPhoto {
+  id: string;
+  src: string;
+  title: BilingualText;
+  description: BilingualText;
+  periodOrDate: BilingualText;
+  sourceName: BilingualText;
+  sourceUrl: string;
+  license: string;
+  licenseUrl: string;
+  attribution: string;
+  isCover?: boolean;
+}
+
 export interface HistoricalEra {
   id: string;
   order: number;
@@ -45,6 +61,9 @@ export interface HistoricalEra {
   monuments: BilingualText[];
   sources: string[];
   image?: string;
+  coverPhoto?: EraPhoto;
+  gallery?: EraPhoto[];
+  imageAvailabilityNote?: BilingualText;
   accentColor: string;
   quiz: QuizQuestion[];
 }
@@ -124,6 +143,7 @@ export interface ArchaeologicalSite {
   governorate: BilingualText;
   governorateId: string;
   category: SiteCategory;
+  eraId: string;
   lat: number;
   lng: number;
   era: BilingualText;
@@ -131,6 +151,16 @@ export interface ArchaeologicalSite {
   visitorInfo: BilingualText;
   officialUrl?: string;
   image?: string;
+  imageSource?: string;
+}
+
+export interface GeographicRoute {
+  id: string;
+  name: BilingualText;
+  description: BilingualText;
+  eraId?: string;
+  siteIds: string[];
+  color: string;
 }
 
 export interface ChronologyItem {

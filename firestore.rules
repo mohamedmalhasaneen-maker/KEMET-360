@@ -155,5 +155,17 @@ service cloud.firestore {
         ]);
       allow delete: if false;
     }
+
+    match /museumTours/{tourId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidId(tourId);
+      allow delete: if isSignedIn();
+    }
+
+    match /galleries/{galleryId} {
+      allow read: if true;
+      allow create, update: if isSignedIn() && isValidId(galleryId);
+      allow delete: if isSignedIn();
+    }
   }
 }

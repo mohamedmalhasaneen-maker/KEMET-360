@@ -49,6 +49,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}'],
+          globIgnores: ['era-photos/**', 'site-photos/**'],
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -56,6 +57,18 @@ export default defineConfig(() => {
             {
               urlPattern: /^\/api\//,
               handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /^\/(?:era-photos|site-photos)\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'egypt360-era-photos',
+                expiration: {
+                  maxEntries: 150,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
             },
             {
               urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,

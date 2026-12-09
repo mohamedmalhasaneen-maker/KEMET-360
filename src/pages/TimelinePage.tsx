@@ -1,19 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, ExternalLink, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import { ERAS } from '../data/eras';
 import { HISTORICAL_FIGURES } from '../data/figures';
 import { useApp } from '../context/AppContext';
+import { getEraAllPhotos } from '../utils/eraMedia';
 import { SafeImage } from '../components/SafeImage';
+import { EraPhotoLightbox } from '../components/EraPhotoLightbox';
 
 export const TimelinePage: React.FC = () => {
   const { lang, selectedEraId, setSelectedEraId, navigate } = useApp();
   const [zoom, setZoom] = useState(1);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   const activeEra = useMemo(
     () => ERAS.find((e) => e.id === selectedEraId) ?? ERAS[0],
     [selectedEraId],
   );
+
+  const allEraPhotos = useMemo(() => getEraAllPhotos(activeEra), [activeEra]);
 
   const relatedFigures = useMemo(
     () => HISTORICAL_FIGURES.filter((f) => f.eraId === activeEra.id),
@@ -62,8 +67,8 @@ export const TimelinePage: React.FC = () => {
       {/* Horizontal Zoomable Timeline Track */}
       <div className="rounded-2xl border border-[#D4AF37]/25 bg-[#0D1017] p-5 overflow-x-auto">
         <div
-          className="flex items-stretch gap-4 transition-transform origin-top-start"
-          style={{ minWidth: `${Math.round(980 * zoom)}px` }}
+          className="flex items-stretch gap-3 transition-transform origin-top-start"
+          style={{ minWidth: `${Math.round(1450 * zoom)}px` }}
         >
           {ERAS.map((era) => {
             const active = era.id === activeEra.id;
@@ -71,7 +76,10 @@ export const TimelinePage: React.FC = () => {
               <button
                 key={era.id}
                 type="button"
-                onClick={() => setSelectedEraId(era.id)}
+                onClick={() => {
+                  setSelectedEraId(era.id);
+                  setLightboxIndex(null);
+                }}
                 className={`flex-1 min-w-[140px] rounded-xl border p-4 text-start transition-colors flex flex-col justify-between gap-3 cursor-pointer ${
                   active
                     ? 'border-[#D4AF37] bg-[#D4AF37]/15'
@@ -154,14 +162,92 @@ export const TimelinePage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-5 space-y-4">
-          <div className="aspect-[4/3] rounded-xl overflow-hidden border border-white/10">
-            <SafeImage
-              src={activeEra.image}
-              alt={activeEra.name[lang]}
-              fallbackLabel={activeEra.name[lang]}
-              className="w-full h-full object-cover"
-            />
-          </div>
+          {activeEra.coverPhoto ? (
+            <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0A0D14]">
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(0)}
+                className="group relative block aspect-[4/3] w-full overflow-hidden text-start cursor-pointer"
+              >
+                <SafeImage
+                  src={activeEra.coverPhoto.src}
+                  alt={activeEra.coverPhoto.title[lang]}
+                  fallbackLabel={activeEra.name[lang]}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <span className="absolute bottom-2.5 end-2.5 inline-flex items-center gap-1 rounded-md border border-[#D4AF37]/50 bg-black/80 px-2.5 py-1 text-[11px] font-semibold text-[#E5C158]">
+                  <Maximize2 className="w-3 h-3" aria-hidden="true" />
+                  <span>{lang === 'ar' ? 'تكبير' : 'Zoom'}</span>
+                </span>
+              </button>
+              <div className="p-3 border-t border-white/10 space-y-1 text-xs">
+                <div className="font-semibold text-[#F5EFE2]">
+                  {activeEra.coverPhoto.title[lang]}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#8E826D]">
+                  <span>{activeEra.coverPhoto.sourceName[lang]}</span>
+                  <a
+                    href={activeEra.coverPhoto.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-1 text-[#60A5FA] hover:text-[#E5C158]"
+                  >
+                    <span className="font-mono-num">{activeEra.coverPhoto.license}</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="aspect-[4/3] rounded-xl overflow-hidden border border-white/10">
+              <SafeImage
+                src={activeEra.image}
+                alt={activeEra.name[lang]}
+                fallbackLabel={activeEra.name[lang]}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+
+          {allEraPhotos.length > 1 && (
+            <div className="rounded-xl border border-white/10 bg-black/25 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#E5C158]">
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {lang === 'ar'
+                      ? `أرشيف الصور (${allEraPhotos.length})`
+                      : `Photo Archive (${allEraPhotos.length})`}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex(0)}
+                  className="text-[11px] text-[#60A5FA] hover:text-[#E5C158] cursor-pointer"
+                >
+                  {lang === 'ar' ? 'فتح المعرض المكبّر' : 'Open Zoom Viewer'}
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {allEraPhotos.slice(1, 5).map((photo, idx) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => setLightboxIndex(idx + 1)}
+                    aria-label={photo.title[lang]}
+                    className="aspect-square rounded-lg overflow-hidden border border-white/10 hover:border-[#D4AF37] transition-colors cursor-pointer"
+                  >
+                    <SafeImage
+                      src={photo.src}
+                      alt={photo.title[lang]}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="rounded-xl border border-white/10 bg-black/25 p-4 space-y-1.5">
             <div className="text-xs font-bold text-[#E5C158]">
               {lang === 'ar' ? 'الآثار الشاهدة' : 'Monumental Legacy'}
@@ -174,6 +260,16 @@ export const TimelinePage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {lightboxIndex !== null && allEraPhotos.length > 0 && (
+        <EraPhotoLightbox
+          photos={allEraPhotos}
+          initialIndex={lightboxIndex}
+          eraTitle={activeEra.name[lang]}
+          lang={lang}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 };

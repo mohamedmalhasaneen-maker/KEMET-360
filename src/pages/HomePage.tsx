@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, ArrowRight, Compass, Cpu, Gamepad2, Landmark, Layers, MapPin } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight, Compass, Cpu, Gamepad2, Landmark, Layers, MapPin, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { UI_COPY } from '../i18n/translations';
 import { ERAS } from '../data/eras';
@@ -15,49 +15,95 @@ export const HomePage: React.FC = () => {
   const featuredSites = ARCHAEOLOGICAL_SITES.slice(0, 4);
   const featuredEras = ERAS.slice(0, 6);
 
+  // Parallax mouse state for hero mask
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setMousePos({ x: x * 15, y: y * 15 });
+  };
+
   return (
     <div className="space-y-20 pb-20">
-      {/* Cinematic Hero Section */}
-      <section className="relative min-h-[78vh] flex items-end overflow-hidden border-b border-[#D4AF37]/20">
-        <SafeImage
-          src="/src/assets/images/hero_egypt_panorama_1796815644182.jpg"
-          alt={lang === 'ar' ? 'أهرامات الجيزة وأبو الهول عند الغروب' : 'Giza Pyramids and Great Sphinx at sunset'}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+      {/* Cinematic Hero Section with Tutankhamun Mask on Right */}
+      <section
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setMousePos({ x: 0, y: 0 })}
+        className="relative min-h-[85vh] flex items-center overflow-hidden border-b border-[#D4AF37]/20 pt-16"
+      >
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#090B0F] via-[#090B0F]/65 to-[#090B0F]/30"
+          className="absolute inset-0 bg-gradient-to-b from-[#090B0F] via-[#0D1018] to-[#090B0F]"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6 py-14 sm:py-20">
-          <div className="max-w-3xl space-y-5">
-            <p className="text-xs sm:text-sm font-medium text-[#E5C158]">
-              {UI_COPY.hero.kicker[lang]}
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#F5EFE2]">
-              {UI_COPY.hero.title[lang]}
-            </h1>
-            <p className="text-base sm:text-lg text-[#D9CEB8] leading-relaxed max-w-2xl">
-              {UI_COPY.hero.subtitle[lang]}
-            </p>
+        {/* Subtle Golden Ambient Glow behind Mask */}
+        <div
+          aria-hidden="true"
+          className="absolute right-10 top-1/2 -translate-y-1/2 w-[450px] h-[450px] bg-gradient-to-br from-[#D4AF37]/20 via-[#C5A028]/10 to-transparent rounded-full blur-3xl pointer-events-none"
+        />
 
-            <div className="pt-3 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => navigate('academy')}
-                className="inline-flex items-center gap-2.5 rounded-lg bg-[#D4AF37] px-6 py-3 text-sm font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors cursor-pointer"
+        <div className="relative z-10 mx-auto w-full max-w-[1280px] px-4 sm:px-6 py-12 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Column: Text, Title, CTAs */}
+            <div className="lg:col-span-7 space-y-6 animate-fadeIn">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-semibold">
+                <Sparkles className="w-4 h-4" />
+                <span>{UI_COPY.hero.kicker[lang]}</span>
+              </div>
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-[#F5EFE2]">
+                {UI_COPY.hero.title[lang]}
+              </h1>
+              <p className="text-base sm:text-lg text-[#D9CEB8] leading-relaxed max-w-2xl">
+                {UI_COPY.hero.subtitle[lang]}
+              </p>
+
+              <div className="pt-4 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('academy')}
+                  className="inline-flex items-center gap-2.5 rounded-xl bg-[#D4AF37] px-7 py-3.5 text-sm font-bold text-[#090B0F] shadow-lg shadow-[#D4AF37]/25 hover:bg-[#E5C158] transition-all cursor-pointer"
+                >
+                  <span>{UI_COPY.hero.ctaPrimary[lang]}</span>
+                  <ArrowIcon className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('museum')}
+                  className="inline-flex items-center gap-2.5 rounded-xl border border-[#D4AF37]/50 bg-[#090B0F]/80 px-7 py-3.5 text-sm font-semibold text-[#F5EFE2] hover:border-[#E5C158] hover:text-[#E5C158] transition-all cursor-pointer"
+                >
+                  <Landmark className="w-4 h-4" aria-hidden="true" />
+                  <span>{UI_COPY.hero.ctaSecondary[lang]}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Real Golden Mask of Tutankhamun with Parallax */}
+            <div className="lg:col-span-5 flex justify-center items-center relative">
+              <div
+                style={{
+                  transform: `translate(${mousePos.x}px, ${mousePos.y}px)`,
+                  transition: 'transform 0.1s ease-out',
+                }}
+                className="relative w-full max-w-md aspect-[3/4] rounded-2xl overflow-hidden border border-[#D4AF37]/40 shadow-2xl bg-gradient-to-b from-[#151922] to-[#0A0D14] group"
               >
-                <span>{UI_COPY.hero.ctaPrimary[lang]}</span>
-                <ArrowIcon className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('museum')}
-                className="inline-flex items-center gap-2.5 rounded-lg border border-[#D4AF37]/50 bg-[#090B0F]/80 px-6 py-3 text-sm font-semibold text-[#F5EFE2] hover:border-[#E5C158] hover:text-[#E5C158] transition-colors cursor-pointer"
-              >
-                <Landmark className="w-4 h-4" aria-hidden="true" />
-                <span>{UI_COPY.hero.ctaSecondary[lang]}</span>
-              </button>
+                <SafeImage
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Tutankhamun_mask_-_Egyptian_Museum.jpg/800px-Tutankhamun_mask_-_Egyptian_Museum.jpg"
+                  alt={lang === 'ar' ? 'قناع الملك توت عنخ آمون الذهبي الأصلي' : 'Original Golden Mask of King Tutankhamun'}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-semibold text-[#D4AF37] uppercase tracking-widest">
+                      {lang === 'ar' ? 'درة المتحف المصري بالتحرير' : 'Tahrir Museum Masterpiece'}
+                    </span>
+                    <h3 className="text-lg font-bold text-[#F5EFE2]">
+                      {lang === 'ar' ? 'قناع الملك توت عنخ آمون' : 'Mask of Tutankhamun'}
+                    </h3>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -149,23 +195,47 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {featuredEras.map((era) => (
-            <button
-              key={era.id}
-              type="button"
-              onClick={() => navigate('academy', { eraId: era.id })}
-              className="text-start rounded-xl border border-white/10 bg-[#11151E] p-5 hover:border-[#D4AF37]/50 transition-colors space-y-2.5 cursor-pointer"
-            >
-              <div className="flex items-center justify-between text-xs text-[#8E826D] font-mono-num">
-                <span>0{era.order}</span>
-                <span>{era.dateRange[lang]}</span>
-              </div>
-              <h3 className="text-lg font-bold text-[#F5EFE2]">{era.name[lang]}</h3>
-              <p className="text-sm text-[#BCAE93] leading-relaxed line-clamp-2">
-                {era.summary[lang]}
-              </p>
-            </button>
-          ))}
+          {featuredEras.map((era) => {
+            const photoCount = (era.gallery?.length ?? 0) + (era.coverPhoto ? 1 : 0);
+            return (
+              <button
+                key={era.id}
+                type="button"
+                onClick={() => navigate('academy', { eraId: era.id })}
+                className="group text-start rounded-xl border border-white/10 bg-[#11151E] overflow-hidden hover:border-[#D4AF37]/50 transition-colors flex flex-col cursor-pointer"
+              >
+                {(era.coverPhoto?.src || era.image) && (
+                  <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10">
+                    <SafeImage
+                      src={era.coverPhoto?.src || era.image}
+                      alt={era.coverPhoto?.title[lang] ?? era.name[lang]}
+                      fallbackLabel={era.name[lang]}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                )}
+                <div className="p-5 space-y-2.5 flex-1">
+                  <div className="flex items-center justify-between text-xs text-[#8E826D] font-mono-num">
+                    <span>{String(era.order).padStart(2, '0')}</span>
+                    <span>{era.dateRange[lang]}</span>
+                  </div>
+                  <h3 className="text-lg font-bold text-[#F5EFE2] group-hover:text-[#E5C158] transition-colors">
+                    {era.name[lang]}
+                  </h3>
+                  <p className="text-sm text-[#BCAE93] leading-relaxed line-clamp-2">
+                    {era.summary[lang]}
+                  </p>
+                  {photoCount > 0 && (
+                    <div className="pt-1 text-[11px] font-mono-num text-[#E5C158]/90">
+                      {lang === 'ar'
+                        ? `${photoCount} صور أثرية موثقة`
+                        : `${photoCount} verified photos`}
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
@@ -335,3 +405,4 @@ export const HomePage: React.FC = () => {
     </div>
   );
 };
+export default HomePage;

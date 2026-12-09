@@ -18,6 +18,8 @@ import { MapPage } from './pages/MapPage';
 import { HistorianPage } from './pages/HistorianPage';
 import { QuestPage } from './pages/QuestPage';
 import { DiscoverPage } from './pages/DiscoverPage';
+import { GalleriesPage } from './pages/GalleriesPage';
+import { ImagesLibraryPage } from './pages/ImagesLibraryPage';
 import { AboutPage } from './pages/AboutPage';
 
 function shouldSkipSplashInitially(): boolean {
@@ -50,6 +52,10 @@ const AppShell: React.FC = () => {
         return <QuestPage />;
       case 'discover':
         return <DiscoverPage />;
+      case 'galleries':
+        return <GalleriesPage />;
+      case 'images-library':
+        return <ImagesLibraryPage />;
       case 'about':
         return <AboutPage />;
       default:

@@ -239,8 +239,8 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
     id: 'salah-al-din',
     name: { ar: 'صلاح الدين الأيوبي', en: 'Salah al-Din al-Ayyubi (Saladin)' },
     title: { ar: 'مؤسس الدولة الأيوبية وباني قلعة القاهرة', en: 'Founder of the Ayyubid Dynasty & Builder of the Cairo Citadel' },
-    eraId: 'islamic-modern',
-    eraLabel: { ar: 'مصر في العصور الإسلامية والحديثة', en: 'Islamic & Modern Egypt' },
+    eraId: 'islamic',
+    eraLabel: { ar: 'العصر الإسلامي', en: 'Islamic Period' },
     dynasty: { ar: 'الدولة الأيوبية', en: 'Ayyubid Dynasty' },
     reignPeriod: { ar: '1171 – 1193 م', en: '1171 – 1193 CE' },
     achievements: [
@@ -261,8 +261,8 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
     id: 'muhammad-ali',
     name: { ar: 'محمد علي باشا', en: 'Muhammad Ali Pasha' },
     title: { ar: 'باني مصر الحديثة ومؤسس النهضة التعليمية والصناعية', en: 'Architect of Modern Egyptian State Institutions' },
-    eraId: 'islamic-modern',
-    eraLabel: { ar: 'مصر في العصور الإسلامية والحديثة', en: 'Islamic & Modern Egypt' },
+    eraId: 'modern',
+    eraLabel: { ar: 'مصر الحديثة', en: 'Modern Egypt' },
     dynasty: { ar: 'الأسرة العلوية', en: 'Muhammad Ali Dynasty' },
     reignPeriod: { ar: '1805 – 1848 م', en: '1805 – 1848 CE' },
     achievements: [
@@ -283,8 +283,8 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
     id: 'taha-hussein',
     name: { ar: 'الدكتور طه حسين', en: 'Dr. Taha Hussein' },
     title: { ar: 'عميد الأدب العربي ومؤسس مبدأ مجانية التعليم', en: 'Dean of Arabic Literature & Education Pioneer' },
-    eraId: 'islamic-modern',
-    eraLabel: { ar: 'مصر في العصور الإسلامية والحديثة', en: 'Islamic & Modern Egypt' },
+    eraId: 'modern',
+    eraLabel: { ar: 'مصر الحديثة', en: 'Modern Egypt' },
     dynasty: { ar: 'مصر الحديثة (القرن العشرون)', en: 'Modern Egypt (20th Century)' },
     reignPeriod: { ar: '1889 – 1973 م', en: '1889 – 1973 CE' },
     achievements: [

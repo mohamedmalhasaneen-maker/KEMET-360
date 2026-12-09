@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 const AWARD_SUMMARY_AR = `مشروع EGYPT 360 – بوابتك لاكتشاف الحضارة المصرية
 ملخص التقديم لمسابقات الإبداع التكنولوجي وجائزة الدولة للمبدع الصغير:
 EGYPT 360 منصة رقمية وتطبيق ويب تقدمي (PWA) ثنائية اللغة (العربية والإنجليزية) تهدف إلى صون وتبسيط التراث الحضاري المصري عبر عشر بوابات معرفية متكاملة:
-1. أكاديمية الحضارة المصرية: موسوعة توثّق العصور العشرة بمصادر علمية معتمدة واختبارات فورية وشهادات رقمية.
+1. أكاديمية الحضارة المصرية: موسوعة توثّق العصور التاريخية الـ13 بالصور الأثرية الموثقة والمصادر العلمية المعتمدة واختبارات فورية وشهادات رقمية.
 2. الخط الزمني التفاعلي الذكي: استعراض زمني متسلسل يربط العصور بالملوك والآثار.
 3. موسوعة الملوك والشخصيات التاريخية: 14 سيرة تاريخية موثقة مع خراطيش رمزية ومراجع أكاديمية.
 4. المتحف الافتراضي ثلاثي الأبعاد (WebGL / Three.js): 7 قاعات تفاعلية تتيح الدوران والتقريب والفحص مع فصل واضح بين النماذج التفاعلية واللوحات الأرشيفية.
@@ -18,7 +18,7 @@ EGYPT 360 منصة رقمية وتطبيق ويب تقدمي (PWA) ثنائية 
 const AWARD_SUMMARY_EN = `EGYPT 360 – Your Digital Gateway to Egyptian Civilization
 Competition & State Award for Young Innovator Summary:
 EGYPT 360 is a bilingual (Arabic RTL / English LTR) interactive museum and educational PWA unifying ten verified modules:
-1. Civilization Academy: 10 documented eras from Predynastic Egypt to Modern Egypt with academic citations, quizzes, and certificates.
+1. Civilization Academy: 13 documented eras from Predynastic Egypt to Modern Egypt with verified archaeological photography, academic citations, quizzes, and certificates.
 2. Smart Chronological Timeline: Zoomable historical flow linking eras, rulers, and monuments.
 3. Kings & Historical Figures Encyclopedia: 14 documented biographies.
 4. 3D Virtual Museum (Three.js / WebGL): 7 themed halls with interactive 360° orbit inspection and a transparent distinction between procedural 3D reconstructions and 2D archival plates.
@@ -82,8 +82,8 @@ export const AboutPage: React.FC = () => {
           <ul className="text-sm text-[#D9CEB8] space-y-2 list-disc ps-5">
             <li>
               {lang === 'ar'
-                ? 'طلاب المدارس والجامعات: دراسة العصور العشرة والخط الزمني وحل الاختبارات التفاعلية.'
-                : 'Students & Young Learners: structured study of 10 eras, interactive quizzes, and educational games.'}
+                ? 'طلاب المدارس والجامعات: دراسة العصور الـ13 والخط الزمني وحل الاختبارات التفاعلية.'
+                : 'Students & Young Learners: structured study of 13 historical eras, interactive quizzes, and educational games.'}
             </li>
             <li>
               {lang === 'ar'

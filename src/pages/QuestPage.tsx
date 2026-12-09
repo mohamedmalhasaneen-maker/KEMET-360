@@ -622,7 +622,7 @@ export const QuestPage: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {currentJourney.options.map((eraId) => {
-                  const era = ERAS.find((e) => e.id === eraId)!;
+                  const era = ERAS.find((e) => e.id === eraId) ?? ERAS[0];
                   const selected = journeyChoice === eraId;
                   const correct = eraId === currentJourney.correctEraId;
                   let cls = 'border-white/15 bg-black/25 text-[#D9CEB8] hover:border-[#D4AF37]/50';

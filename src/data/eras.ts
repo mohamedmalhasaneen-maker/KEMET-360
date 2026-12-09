@@ -1,4 +1,5 @@
 import type { HistoricalEra } from '../types';
+import { ERA_PHOTO_BUNDLES } from './eraGalleries';
 
 export const ERAS: HistoricalEra[] = [
   {
@@ -39,6 +40,9 @@ export const ERAS: HistoricalEra[] = [
       'Ian Shaw, The Oxford History of Ancient Egypt (Oxford University Press)',
       'Günter Dreyer, Umm el-Qaab I: Das prädynastische Königsgrab U-j',
     ],
+    image: ERA_PHOTO_BUNDLES.predynastic.cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES.predynastic.cover,
+    gallery: ERA_PHOTO_BUNDLES.predynastic.gallery,
     accentColor: '#C9B186',
     quiz: [
       {
@@ -110,13 +114,15 @@ export const ERAS: HistoricalEra[] = [
     ],
     monuments: [
       { ar: 'صلاية نعرمر (المتحف المصري بالتحرير)', en: 'Narmer Palette (Egyptian Museum, Cairo)' },
-      { ar: 'مقابر الأسرتين الأولى والثانية في سقارة وأبيدوس', en: 'Dynasty 1–2 elite mastabas at Saqqara and royal tombs at Abydos' },
+      { ar: 'شونة الزبيب بأبيدوس ومقابر الأسرتين الأولى والثانية بسقارة', en: 'Shunet el-Zebib at Abydos & Dynasty 1–2 tombs at Saqqara' },
     ],
     sources: [
       'Toby Wilkinson, Early Dynastic Egypt (Routledge)',
       'Egyptian Ministry of Tourism and Antiquities',
     ],
-    image: '/src/assets/images/rosetta_hieroglyphs_1796815645929.jpg',
+    image: ERA_PHOTO_BUNDLES['early-dynastic'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['early-dynastic'].cover,
+    gallery: ERA_PHOTO_BUNDLES['early-dynastic'].gallery,
     accentColor: '#D4AF37',
     quiz: [
       {
@@ -177,7 +183,9 @@ export const ERAS: HistoricalEra[] = [
       'Mark Lehner, The Complete Pyramids (Thames & Hudson)',
       'UNESCO World Heritage: Memphis and its Necropolis',
     ],
-    image: '/src/assets/images/hero_egypt_panorama_1796815644182.jpg',
+    image: ERA_PHOTO_BUNDLES['old-kingdom'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['old-kingdom'].cover,
+    gallery: ERA_PHOTO_BUNDLES['old-kingdom'].gallery,
     accentColor: '#E5C158',
     quiz: [
       {
@@ -217,8 +225,70 @@ export const ERAS: HistoricalEra[] = [
     ],
   },
   {
-    id: 'middle-kingdom',
+    id: 'first-intermediate',
     order: 4,
+    name: { ar: 'العصر الانتقالي الأول', en: 'First Intermediate Period' },
+    dateRange: { ar: 'حوالي 2181 – 2055 ق.م', en: 'c. 2181 – 2055 BCE' },
+    startYear: -2181,
+    endYear: -2055,
+    dynasties: { ar: 'الأسرات السابعة إلى بداية الحادية عشرة', en: 'Dynasties 7 – Early 11' },
+    summary: {
+      ar: 'صعود حكام الأقاليم والتنافس بين إهناسيا وطيبة وازدهار فنون الأقاليم والأدب التأملي.',
+      en: 'Rise of regional nomarchs, rivalry between Herakleopolis and Thebes, and distinctive provincial art and literature.',
+    },
+    overview: {
+      ar: 'عقب ضعف السلطة المركزية في نهاية الدولة القديمة، برز نفوذ حكام الأقاليم (النومارخ) في صعيد ومصر الوسطى مثل عنخ تيفي في المعلا وميسحتي في أسيوط. وانقسمت البلاد سياسيًا بين ملوك إهناسيا (الأسرتان 9 و10) وأمراء طيبة (الأسرة 11)، بينما شهدت الفنون تطور الأساليب المحلية وانتشرت النماذج الخشبية واللوحات الجنائزية الإقليمية.',
+      en: 'Following the decentralization of the late Old Kingdom, provincial governors (nomarchs) such as Ankhtifi at El-Mo’alla and Mesehti at Asyut assumed greater autonomy. Egypt split between the Herakleopolitan kings (Dynasties 9–10) and Theban rulers (early Dynasty 11), fostering distinctive provincial funerary stelae, wooden tomb models, and reflective wisdom texts.',
+    },
+    keyEvents: [
+      { ar: 'صعود نفوذ حكام الأقاليم وتسجيل السير الذاتية في المعلا وأسيوط', en: 'Rise of autonomous nomarchs recorded in autobiographies at El-Mo’alla and Asyut' },
+      { ar: 'التنافس السياسي والعسكري بين مملكة إهناسيا وإمارة طيبة', en: 'Political and military rivalry between Herakleopolis and Thebes' },
+      { ar: 'ظهور النصوص التأملية مثل «تحذيرات إيبوور» و«تعاليم مريكارع»', en: 'Emergence of classic reflective texts such as The Instruction for King Merikare' },
+    ],
+    famousRulers: [
+      { ar: 'إنتف الأول وإنتف الثاني (أمراء طيبة)', en: 'Intef I and Intef II (Theban Dynasty 11)' },
+      { ar: 'خيتي الأول ومريكارع (حكام إهناسيا)', en: 'Khety and Merikare (Herakleopolitan Dynasties 9–10)' },
+      { ar: 'عنخ تيفي (حاكم إقليمي بالمعلا)', en: 'Ankhtifi (Nomarch of Hierakonpolis & Edfu)' },
+    ],
+    achievements: [
+      { ar: 'ازدهار فنون النحت الخشبي للنماذج الجنائزية (الجنود والورش والقوارب)', en: 'Flourishing of wooden funerary models of troops, workshops, and riverboats' },
+      { ar: 'تطور اللوحات الجنائزية الإقليمية في نجع الدير ودندرة وصعيد مصر', en: 'Evolution of expressive provincial funerary stelae at Naga el-Deir and Dendera' },
+    ],
+    monuments: [
+      { ar: 'مقبرة عنخ تيفي الصخرية في المعلا', en: 'Rock-cut Tomb of Ankhtifi at El-Mo’alla' },
+      { ar: 'مقابر أسيوط ونجع الدير والمقابر الصفية بالطارف بطيبة', en: 'Tombs of Asyut, Naga el-Deir & Saff tombs at El-Tarif, Thebes' },
+    ],
+    sources: [
+      'Ian Shaw, The Oxford History of Ancient Egypt',
+      'Stephan Seidlmayer, The First Intermediate Period',
+    ],
+    image: ERA_PHOTO_BUNDLES['first-intermediate'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['first-intermediate'].cover,
+    gallery: ERA_PHOTO_BUNDLES['first-intermediate'].gallery,
+    accentColor: '#94A3B8',
+    quiz: [
+      {
+        id: 'fi-q1',
+        question: {
+          ar: 'ما المدينتان الرئيسيتان اللتان تنافستا على توحيد مصر خلال العصر الانتقالي الأول؟',
+          en: 'Which two rival power centers competed for supremacy during the First Intermediate Period?',
+        },
+        options: {
+          ar: ['إهناسيا وطيبة', 'الإسكندرية والفسطاط', 'تانيس ومجيدو'],
+          en: ['Herakleopolis and Thebes', 'Alexandria and Fustat', 'Tanis and Megiddo'],
+        },
+        correctIndex: 0,
+        explanation: {
+          ar: 'انقسم الحكم بين ملوك إهناسيا في الشمال والوسط (الأسرتين 9 و10) وأمراء طيبة في الجنوب (الأسرة 11).',
+          en: 'Power was divided between Herakleopolis (Dynasties 9–10) and Thebes (early Dynasty 11).',
+        },
+        source: { ar: 'ستيفان زايدلماير - العصر الانتقالي الأول', en: 'Stephan Seidlmayer, Oxford History' },
+      },
+    ],
+  },
+  {
+    id: 'middle-kingdom',
+    order: 5,
     name: { ar: 'الدولة الوسطى', en: 'Middle Kingdom' },
     dateRange: { ar: 'حوالي 2055 – 1650 ق.م', en: 'c. 2055 – 1650 BCE' },
     startYear: -2055,
@@ -254,6 +324,9 @@ export const ERAS: HistoricalEra[] = [
       'Wolfram Grajetzki, The Middle Kingdom of Ancient Egypt (Duckworth)',
       'Barry Kemp, Ancient Egypt: Anatomy of a Civilization',
     ],
+    image: ERA_PHOTO_BUNDLES['middle-kingdom'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['middle-kingdom'].cover,
+    gallery: ERA_PHOTO_BUNDLES['middle-kingdom'].gallery,
     accentColor: '#3B82F6',
     quiz: [
       {
@@ -276,8 +349,70 @@ export const ERAS: HistoricalEra[] = [
     ],
   },
   {
+    id: 'second-intermediate',
+    order: 6,
+    name: { ar: 'العصر الانتقالي الثاني', en: 'Second Intermediate Period' },
+    dateRange: { ar: 'حوالي 1650 – 1550 ق.م', en: 'c. 1650 – 1550 BCE' },
+    startYear: -1650,
+    endYear: -1550,
+    dynasties: { ar: 'الأسرات الرابعة عشرة إلى السابعة عشرة (الهكسوس وأسرة طيبة)', en: 'Dynasties 14 – 17 (Hyksos & Theban Resistance)' },
+    summary: {
+      ar: 'سيطرة الهكسوس على الدلتا من عاصمتهم أواريس، وكفاح أمراء طيبة للتحرير وإدخال العجلة الحربية.',
+      en: 'Hyksos rule from Avaris in the Nile Delta, Theban wars of liberation under Seqenenre and Kamose, and new military technology.',
+    },
+    overview: {
+      ar: 'تزامن العصر الانتقالي الثاني مع انقسام مصر بين الأسرة الخامسة عشرة للهكسوس في شرق الدلتا وعاصمتهم أواريس (تل الضبعة حاليًا) وبين حكام طيبة الوطنيين في الأسرة السابعة عشرة. وقاد سقنن رع تاعا ثم ابناه كامس وأحمس حروب التحرير الموثقة على لوحة كامس في الكرنك حتى طرد الهكسوس وتأسيس الدولة الحديثة.',
+      en: 'During the Second Intermediate Period, northern Egypt was governed by the Hyksos 15th Dynasty from Avaris (modern Tell el-Dab’a), while native Egyptian kings of the 17th Dynasty held Upper Egypt from Thebes. Seqenenre Tao and his sons Kamose and Ahmose waged the war of liberation recorded on Kamose’s Karnak victory stelae, introducing horse-drawn chariots and composite bows into Egyptian warfare.',
+    },
+    keyEvents: [
+      { ar: 'صعود حكم الهكسوس في أواريس (تل الضبعة) وسيطرتهم على شمال مصر', en: 'Establishment of Hyksos rule at Avaris (Tell el-Dab’a) in the Eastern Delta' },
+      { ar: 'إدخال الحصان والعجلة الحربية والقوس المركب في ساحات القتال المصرية', en: 'Adoption of the horse, chariot, and composite bow in Egypt' },
+      { ar: 'حملات سقنن رع تاعا وكامس الموثقة في لوحة الكرنك ضد الهكسوس', en: 'Liberation campaigns of Seqenenre Tao and Kamose documented on the Kamose Stelae' },
+    ],
+    famousRulers: [
+      { ar: 'خيان وأبوفيس (حكام الهكسوس)', en: 'Khayan and Apophis (Hyksos 15th Dynasty)' },
+      { ar: 'سوبك إم ساف الأول ونب خبر رع إنتف', en: 'Sobekemsaf I and Nubkheperre Intef' },
+      { ar: 'سقنن رع تاعا وكامس (أبطال التحرير بالأسرة 17)', en: 'Seqenenre Tao and Kamose (Theban 17th Dynasty)' },
+    ],
+    achievements: [
+      { ar: 'ابتكار التوابيت الريشية المميزة بطيبة (طراز ريشي)', en: 'Development of the feathered "Rishi" anthropoid coffin style in Thebes' },
+      { ar: 'نسخ وحفظ نصوص علمية مهمة مثل بردية ريند الرياضية وبردية إدوين سميث', en: 'Copying and preservation of classic scientific texts including the Rhind Mathematical Papyrus' },
+    ],
+    monuments: [
+      { ar: 'تل الضبعة (أواريس القديمة) بمحافظة الشرقية', en: 'Tell el-Dab’a (Ancient Avaris) in Sharqia' },
+      { ar: 'لوحة كامس بمتحف الأقصر ومقابر ذراع أبو النجا بالبر الغربي', en: 'Victory Stele of Kamose (Luxor Museum) & Dra Abu el-Naga tombs' },
+    ],
+    sources: [
+      'K.S.B. Ryholt, The Political Situation in Egypt during the Second Intermediate Period',
+      'Manfred Bietak, Avaris: The Capital of the Hyksos',
+    ],
+    image: ERA_PHOTO_BUNDLES['second-intermediate'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['second-intermediate'].cover,
+    gallery: ERA_PHOTO_BUNDLES['second-intermediate'].gallery,
+    accentColor: '#A855F7',
+    quiz: [
+      {
+        id: 'si-q1',
+        question: {
+          ar: 'ما اسم العاصمة التي اتخذها الهكسوس مقرًا لحكمهم في شرق الدلتا؟',
+          en: 'What was the Hyksos capital city located at modern Tell el-Dab’a in the Eastern Delta?',
+        },
+        options: {
+          ar: ['أواريس', 'منف', 'طيبة'],
+          en: ['Avaris', 'Memphis', 'Thebes'],
+        },
+        correctIndex: 0,
+        explanation: {
+          ar: 'اتخذ الهكسوس مدينة أواريس (تل الضبعة حاليًا بمحافظة الشرقية) عاصمة استراتيجية وتجارية لهم في شرق الدلتا.',
+          en: 'Avaris (modern Tell el-Dab’a in Sharqia) served as the fortified Hyksos capital during Dynasty 15.',
+        },
+        source: { ar: 'مانفريد بيتاك - أواريس عاصمة الهكسوس', en: 'Manfred Bietak, Avaris' },
+      },
+    ],
+  },
+  {
     id: 'new-kingdom',
-    order: 5,
+    order: 7,
     name: { ar: 'الدولة الحديثة', en: 'New Kingdom' },
     dateRange: { ar: 'حوالي 1550 – 1069 ق.م', en: 'c. 1550 – 1069 BCE' },
     startYear: -1550,
@@ -316,7 +451,9 @@ export const ERAS: HistoricalEra[] = [
       'Joyce Tyldesley, Ramesses: Egypt’s Greatest Pharaoh',
       'Grand Egyptian Museum Curatorial Archive',
     ],
-    image: '/src/assets/images/karnak_hypostyle_1796815644898.jpg',
+    image: ERA_PHOTO_BUNDLES['new-kingdom'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['new-kingdom'].cover,
+    gallery: ERA_PHOTO_BUNDLES['new-kingdom'].gallery,
     accentColor: '#D4AF37',
     quiz: [
       {
@@ -356,59 +493,62 @@ export const ERAS: HistoricalEra[] = [
     ],
   },
   {
-    id: 'intermediate-periods',
-    order: 6,
-    name: { ar: 'العصور الانتقالية الأول والثاني والثالث', en: 'First, Second & Third Intermediate Periods' },
-    dateRange: { ar: '2181–2055 / 1650–1550 / 1069–664 ق.م', en: '2181–2055 / 1650–1550 / 1069–664 BCE' },
-    startYear: -2181,
+    id: 'third-intermediate',
+    order: 8,
+    name: { ar: 'العصر الانتقالي الثالث', en: 'Third Intermediate Period' },
+    dateRange: { ar: 'حوالي 1069 – 664 ق.م', en: 'c. 1069 – 664 BCE' },
+    startYear: -1069,
     endYear: -664,
-    dynasties: { ar: 'الأسرات 7–11 و14–17 و21–25', en: 'Dynasties 7–11, 14–17, and 21–25' },
+    dynasties: { ar: 'الأسرات الحادية والعشرون إلى الخامسة والعشرين', en: 'Dynasties 21 – 25' },
     summary: {
-      ar: 'مراحل اللامركزية السياسية، صعود حكام الأقاليم، فترة الهكسوس وحرب التحرير، ثم عهد تانيس والأسرة الكوشية الخامسة والعشرين.',
-      en: 'Eras of political decentralization, regional nomarchs, Hyksos rule & liberation, Tanite royal burials, and the 25th Kushite Dynasty.',
+      ar: 'مقابر ملوك تانيس الفضية والذهبية، بوابة شيشنق بالكرنك، والنهضة الكوشية للأسرة الخامسة والعشرين.',
+      en: 'Tanis gold and silver royal burials, the Bubastite Portal of Shoshenq I, and the 25th Dynasty renaissance under Taharqa.',
     },
     overview: {
-      ar: 'تمثل العصور الانتقالية الثلاثة فترات انقسام سياسي تخللت الدول الثلاث الكبرى، لكنها كانت غنية بالتحولات الثقافية والفنية. ففي الانتقالي الأول برز الأدب التاملي وحكام الأقاليم، وفي الثاني سيطر الهكسوس على الدلتا قبل أن يحررها سقنن رع وكامس وأحمس من طيبة، وفي الثالث انتقلت العاصمة الشمالية إلى تانيس ثم ظهرت الأسرة الخامسة والعشرون (بعنخي وطهارقا) التي أحيت الفنون الكلاسيكية.',
-      en: 'While marking periods of political fragmentation between the Old, Middle, and New Kingdoms, the three Intermediate Periods sparked profound cultural shifts: regional nomarch tombs and contemplative literature in the First; Hyksos presence in Avaris and Theban liberation wars in the Second; and splendid royal burials at Tanis alongside the Nubian-Egyptian 25th Dynasty renaissance in the Third.',
+      ar: 'شهد العصر الانتقالي الثالث انقسامًا إداريًا بين كهنة آمون في طيبة وملوك تانيس (صان الحجر) في شرق الدلتا بالأسرتين 21 و22، حيث اكتُشفت مقابرهم السليمة وكنوز بسوسنس الأول الفضية والذهبية. وفي القرن الثامن ق.م أعاد ملوك الأسرة الخامسة والعشرين الكوشيون (بعنخي وشباكا وطهارقا) توحيد البلاد وشيدوا صروحًا بارزة بالكرنك.',
+      en: 'Beginning after the collapse of the 20th Dynasty, rule was shared between Tanite kings in the Delta and High Priests of Amun at Thebes. Intact royal tombs at Tanis yielded extraordinary gold and solid-silver burial treasures of Psusennes I, while the 22nd Dynasty left the Bubastite Portal at Karnak. Later, the 25th Kushite Dynasty (Piye, Shabaka, Taharqa) reunified Egypt and sparked a classicizing architectural revival.',
     },
     keyEvents: [
-      { ar: 'صعود حكام الأقاليم وإعادة تشكل السلطة في إهناسيا وطيبة (الانتقالي الأول)', en: 'Rise of regional nomarchs and rival centers at Herakleopolis and Thebes (1st IP)' },
-      { ar: 'كفاح سقنن رع وكامس ضد الهكسوس في أواريس (الانتقالي الثاني)', en: 'Theban campaigns of Seqenenre Tao and Kamose against Hyksos Avaris (2nd IP)' },
-      { ar: 'كنوز المقابر الملكية الفضية في تانيس وتوحيد بعنخي وطهارقا (الانتقالي الثالث)', en: 'Silver royal tombs of Tanis and 25th Dynasty revival under Piye and Taharqa (3rd IP)' },
+      { ar: 'اتخاذ تانيس (صان الحجر) عاصمة شمالية وبناء المقابر الملكية السليمة', en: 'Establishment of Tanis (San el-Hagar) as northern capital with intact royal tombs' },
+      { ar: 'تأسيس الأسرة 22 بقيادة شيشنق الأول ونقش حملاته ببوابة البوباسطيين', en: 'Rise of the 22nd Dynasty under Shoshenq I and construction of the Bubastite Portal' },
+      { ar: 'توحيد مصر في الأسرة 25 (بعنخي وطهارقا) وبناء كشك طهارقا بالكرنك', en: '25th Dynasty reunification under Piye and Taharqa, builder of Karnak’s monumental kiosk' },
     ],
     famousRulers: [
-      { ar: 'إنتف الثاني وخيتي', en: 'Intef II and Khety' },
-      { ar: 'سقنن رع تاعا وكامس', en: 'Seqenenre Tao and Kamose' },
-      { ar: 'بسوسنس الأول وشيشنق الأول وطهارقا', en: 'Psusennes I, Shoshenq I, and Taharqa' },
+      { ar: 'بسوسنس الأول (الفرعون الفضي)', en: 'Psusennes I ("The Silver Pharaoh")' },
+      { ar: 'شيشنق الأول وأوسركون الثاني', en: 'Shoshenq I and Osorkon II' },
+      { ar: 'بعنخي وطهارقا (الأسرة 25)', en: 'Piye and Taharqa (25th Dynasty)' },
     ],
     achievements: [
-      { ar: 'روائع التعدين الفضي والبرونزي المطعم في تانيس', en: 'Masterful silver coffins and inlaid bronze statuary at Tanis' },
-      { ar: 'إدخال الحصان والعجلة الحربية خلال نهاية الانتقالي الثاني', en: 'Adoption of the horse and chariot toward the end of the Second Intermediate Period' },
+      { ar: 'ذروة صناعة البرونز المطعم بالذهب والفضة (تمثال كاروماما باللوفر)', en: 'Pinnacle of inlaid bronze statuary (Statue of Karomama) and silver coffins' },
+      { ar: 'تأليف وإحياء نصوص اللاهوت المنفي (حجر شباكا) وبناء الأعمدة الشاهقة بالكرنك', en: 'Preservation of the Memphite Theology (Shabaka Stone) and colossal Karnak columns' },
     ],
     monuments: [
-      { ar: 'مقابر ملوك تانيس بالشرقية', en: 'Royal Necropolis of Tanis (San el-Hagar)' },
-      { ar: 'كشك طهارقا بالكرنك ومقابر أسيوط وبني حسن المبكرة', en: 'Kiosk of Taharqa at Karnak & provincial rock tombs' },
+      { ar: 'جبانة ملوك تانيس بصان الحجر (الشرقية)', en: 'Royal Necropolis of Tanis (San el-Hagar)' },
+      { ar: 'بوابة شيشنق الأول وكشك طهارقا بمعبد الكرنك', en: 'Bubastite Portal & Kiosk of Taharqa at Karnak' },
     ],
     sources: [
       'Kenneth Kitchen, The Third Intermediate Period in Egypt',
-      'K.S.B. Ryholt, The Political Situation in Egypt during the Second Intermediate Period',
+      'John Taylor, Aspects of the History of the Third Intermediate Period',
     ],
-    accentColor: '#94A3B8',
+    image: ERA_PHOTO_BUNDLES['third-intermediate'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['third-intermediate'].cover,
+    gallery: ERA_PHOTO_BUNDLES['third-intermediate'].gallery,
+    accentColor: '#38BDF8',
     quiz: [
       {
-        id: 'ip-q1',
+        id: 'ti-q1',
         question: {
-          ar: 'أي مدينة في شرق الدلتا اشتهرت بالعثور على مقابر ملوك الأسرتين 21 و22 بتوابيتهم الفضية؟',
-          en: 'Which Delta city is renowned for the intact silver-coffin royal tombs of Dynasties 21–22?',
+          ar: 'أي مدينة في شرق الدلتا اشتهرت باكتشاف المقابر الملكية السليمة وتابوت بسوسنس الأول الفضي؟',
+          en: 'Which Delta capital is famous for the intact royal tombs housing Psusennes I’s silver coffin?',
         },
         options: {
-          ar: ['تانيس (صان الحجر)', 'أبو سمبل', 'إسنا'],
-          en: ['Tanis (San el-Hagar)', 'Abu Simbel', 'Esna'],
+          ar: ['تانيس (صان الحجر)', 'إدفو', 'الفيوم'],
+          en: ['Tanis (San el-Hagar)', 'Edfu', 'Fayoum'],
         },
         correctIndex: 0,
         explanation: {
-          ar: 'اكتشف بيير مونتيه مقابر تانيس الملكية عام 1939–1940، ومن أشهرها التابوت الفضي للملك بسوسنس الأول.',
-          en: 'Pierre Montet uncovered the intact Tanis royal tombs in 1939–1940, famously housing Psusennes I’s silver coffin.',
+          ar: 'اكتشف عالم الآثار بيير مونتيه مقابر تانيس عام 1939–1940، وعثر داخلها على التابوت الفضي والقناع الذهبي للملك بسوسنس الأول.',
+          en: 'Pierre Montet uncovered the intact Tanis royal burials in 1939–1940, including Psusennes I’s silver coffin and gold mask.',
         },
         source: { ar: 'كينيث كيتشن - العصر الانتقالي الثالث', en: 'Kenneth Kitchen, Third Intermediate Period' },
       },
@@ -416,7 +556,7 @@ export const ERAS: HistoricalEra[] = [
   },
   {
     id: 'late-period',
-    order: 7,
+    order: 9,
     name: { ar: 'العصر المتأخر', en: 'Late Period' },
     dateRange: { ar: '664 – 332 ق.م', en: '664 – 332 BCE' },
     startYear: -664,
@@ -440,17 +580,20 @@ export const ERAS: HistoricalEra[] = [
       { ar: 'نختنبو الأول ونختنبو الثاني', en: 'Nectanebo I and Nectanebo II' },
     ],
     achievements: [
-      { ar: 'تشيد البوابة الضخمة الأولى بالكرنك وبدايات معبد إيزيس في فيلة', en: 'First Pylon at Karnak and earliest structures at Philae' },
+      { ar: 'تشييد البوابة الضخمة الأولى بالكرنك وكشك نختنبو الأول في فيلة', en: 'First Pylon at Karnak and Kiosk of Nectanebo I at Philae' },
       { ar: 'نحت التماثيل شديدة الواقعية من حجر البازلت والجرينواك', en: 'Hyper-realistic portraiture sculpted in basalt and greywacke' },
     ],
     monuments: [
-      { ar: 'مجمع فيلة (كشك نختنبو الأول)', en: 'Philae Island (Kiosk of Nectanebo I)' },
-      { ar: 'الصرح الأول بمعبد الكرنك ومنطقة سيرابيوم سقارة', en: 'First Pylon of Karnak & Serapeum of Saqqara' },
+      { ar: 'مجمع فيلة (كشك نختنبو الأول) ومعبد هيبس بالخارجة', en: 'Philae Island (Kiosk of Nectanebo I) & Temple of Hibis' },
+      { ar: 'سرابيوم سقارة ومقبرة بيتوزيريس بتونة الجبل', en: 'Serapeum of Saqqara & Tomb of Petosiris at Tuna el-Gebel' },
     ],
     sources: [
       'Alan B. Lloyd, The Late Period (Oxford History of Ancient Egypt)',
       'British Museum Late Period Collection Notes',
     ],
+    image: ERA_PHOTO_BUNDLES['late-period'].cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES['late-period'].cover,
+    gallery: ERA_PHOTO_BUNDLES['late-period'].gallery,
     accentColor: '#64748B',
     quiz: [
       {
@@ -474,7 +617,7 @@ export const ERAS: HistoricalEra[] = [
   },
   {
     id: 'ptolemaic',
-    order: 8,
+    order: 10,
     name: { ar: 'العصر البطلمي', en: 'Ptolemaic Period' },
     dateRange: { ar: '332 – 30 ق.م', en: '332 – 30 BCE' },
     startYear: -332,
@@ -503,13 +646,15 @@ export const ERAS: HistoricalEra[] = [
     ],
     monuments: [
       { ar: 'معبد حورس في إدفو ومعبد دندرة ومعبد كوم أمبو', en: 'Temples of Edfu, Dendera, and Kom Ombo' },
-      { ar: 'معبد إيزيس في فيلة', en: 'Temple of Isis at Philae' },
+      { ar: 'معبد إيزيس في فيلة وحجر رشيد', en: 'Temple of Isis at Philae & the Rosetta Stone' },
     ],
     sources: [
       'Günther Hölbl, A History of the Ptolemaic Empire',
       'Bibliotheca Alexandrina Historical Archive',
     ],
-    image: '/src/assets/images/rosetta_hieroglyphs_1796815645929.jpg',
+    image: ERA_PHOTO_BUNDLES.ptolemaic.cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES.ptolemaic.cover,
+    gallery: ERA_PHOTO_BUNDLES.ptolemaic.gallery,
     accentColor: '#2563EB',
     quiz: [
       {
@@ -532,49 +677,52 @@ export const ERAS: HistoricalEra[] = [
     ],
   },
   {
-    id: 'roman-byzantine',
-    order: 9,
-    name: { ar: 'العصر الروماني والقبطي', en: 'Roman & Coptic Period' },
+    id: 'roman',
+    order: 11,
+    name: { ar: 'العصر الروماني', en: 'Roman Period' },
     dateRange: { ar: '30 ق.م – 641 م', en: '30 BCE – 641 CE' },
     startYear: -30,
     endYear: 641,
-    dynasties: { ar: 'ولاية مصر الرومانية ثم العصر البيزنطي والقبطي', en: 'Roman Province & Byzantine-Coptic Era' },
+    dynasties: { ar: 'ولاية مصر الرومانية والعصر البيزنطي والقبطي', en: 'Roman Province of Aegyptus & Byzantine-Coptic Era' },
     summary: {
-      ar: 'مصر سلة غذاء الإمبراطورية، بورتريهات الفيوم الفريدة، وتراث الكنيسة القبطية وأديرة وادي النطرون وسانت كاترين.',
-      en: 'Granary of the Roman Empire, Fayoum mummy portraits, and the flourishing of Coptic monasticism and churches.',
+      ar: 'مصر سلة غذاء الإمبراطورية، مسرح كوم الدكة وعمود السواري، بورتريهات الفيوم، وحصن بابليون والأديرة القبطية.',
+      en: 'Granary of Rome, Kom el-Dikka and Pompey’s Pillar, Fayoum mummy portraits, Babylon Fortress, and Coptic monasticism.',
     },
     overview: {
-      ar: 'بعد معركة أكتيوم عام 30 ق.م أصبحت مصر ولاية رومانية ذات أهمية اقتصادية قصوى لإمداد روما بالقمح. أضاف الرومان أجزاء لمعابد فيلة وإسنا، وظهرت لوحات بورتريهات الفيوم المدهشة، كما نشأ في الإسكندرية وصعيد مصر التراث القبطي والرهبنة المسيحية على يد القديس أنطونيوس الكبير، مع تطور اللغة القبطية المكتوبة بأبجدية مشتقة من اليونانية وسبعة أحرف ديموطيقية.',
-      en: 'Following the Battle of Actium in 30 BCE, Egypt became Rome’s vital grain province. The era produced the lifelike Fayoum encaustic mummy portraits, Roman additions at Philae and Esna, and the cradle of Christian monasticism in the Egyptian desert. The Coptic language preserved ancient Egyptian vocabulary written in Greek letters plus seven Demotic signs.',
+      ar: 'بعد معركة أكتيوم عام 30 ق.م ضمّ الإمبراطور أغسطس مصر إلى الإمبراطورية الرومانية بوصفها أهم ولاية لإمداد روما بالقمح. شُيّدت في هذا العصر صروح معمارية بارزة مثل مسرح كوم الدكة وعمود السواري بالإسكندرية، وكشك تراجان في فيلة، وقاعة أعمدة معبد إسنا، كما ازدهر فن بورتريهات الفيوم الواقعي، ونشأت حركة الرهبنة القبطية والأديرة التاريخية كدير سانت كاترين ووادي النطرون.',
+      en: 'Following the Battle of Actium in 30 BCE, Emperor Augustus annexed Egypt as Rome’s prized grain province. Roman Egypt yielded monumental sites—Kom el-Dikka, Pompey’s Pillar, Trajan’s Kiosk at Philae, and the Esna Temple reliefs—alongside lifelike encaustic Fayoum portraits. In Late Antiquity, Egypt became the cradle of Christian monasticism and Coptic script, preserved in Babylon Fortress and Saint Catherine’s Monastery.',
     },
     keyEvents: [
-      { ar: 'ضم مصر إلى الإمبراطورية الرومانية بعد وفاة كليوباترا السابعة (30 ق.م)', en: 'Annexation of Egypt into the Roman Empire (30 BCE)' },
-      { ar: 'تأسيس حركة الرهبنة الصحراوية في مصر وانتشار أديرة وادي النطرون', en: 'Birth of desert monasticism and expansion of Wadi El Natrun monasteries' },
-      { ar: 'إغلاق معبد فيلة كآخر معبد وثني مصري قديم في القرن السادس الميلادي', en: 'Closure of the Temple of Philae in the 6th century CE' },
+      { ar: 'ضم مصر ولايةً رومانية خاصة للإمبراطور أغسطس عام 30 ق.م', en: 'Annexation of Egypt as an imperial Roman province under Augustus (30 BCE)' },
+      { ar: 'ازدهار فن بورتريهات الفيوم وتشييد كشك تراجان ومعبد إسنا', en: 'Flourishing of Fayoum mummy portraits, Trajan’s Kiosk, and Esna Temple reliefs' },
+      { ar: 'انتشار المسيحية في مصر وتأسيس الأديرة في وادي النطرون وسيناء', en: 'Spread of Christianity, Coptic script, and desert monasteries in Wadi El Natrun & Sinai' },
     ],
     famousRulers: [
-      { ar: 'الإمبراطور أغسطس وتراجان وهادريان', en: 'Emperors Augustus, Trajan, and Hadrian' },
-      { ar: 'القديس مار مرقس والقديس أنطونيوس الكبير (رواد التراث القبطي)', en: 'St. Mark and St. Anthony the Great (Coptic heritage pioneers)' },
+      { ar: 'الإمبراطور أغسطس وتراجان وهادريان ودقلديانوس', en: 'Emperors Augustus, Trajan, Hadrian, and Diocletian' },
+      { ar: 'الإمبراطور جستنيان والقديس أنطونيوس الكبير', en: 'Emperor Justinian & St. Anthony the Great' },
     ],
     achievements: [
-      { ar: 'ابتكار فن بورتريهات الفيوم الواقعي بالشمع الساخن على الخشب', en: 'Encaustic Fayoum mummy portraits bridging Egyptian and Mediterranean art' },
-      { ar: 'العمارة القبطية والنسيج القبطي ومخطوطات نجع حمادي', en: 'Coptic architecture, tapestry textiles, and preservation of ancient Egyptian linguistics' },
+      { ar: 'ابتكار بورتريهات الفيوم بالشمع الساخن على ألواح الخشب', en: 'Encaustic Fayoum portraits bridging Mediterranean realism and Egyptian burial traditions' },
+      { ar: 'تطوير الكتابة القبطية (الأبجدية اليونانية مضافًا إليها 7 حروف ديموطيقية)', en: 'Development of the Coptic alphabet preserving ancient Egyptian vocabulary' },
     ],
     monuments: [
-      { ar: 'الكنيسة المعلقة وحصن بابليون بمصر القديمة', en: 'Hanging Church and Babylon Fortress in Old Cairo' },
-      { ar: 'مسرح الإسكندرية الروماني وعمود السواري ودير سانت كاترين', en: 'Roman Amphitheater of Alexandria & Saint Catherine’s Monastery' },
+      { ar: 'كشك تراجان بفيلة ومعبد إسنا ومسرح كوم الدكة وعمود السواري', en: 'Trajan’s Kiosk, Esna Temple, Kom el-Dikka & Pompey’s Pillar' },
+      { ar: 'أبراج حصن بابليون الرومانية بمصر القديمة ودير سانت كاترين بسيناء', en: 'Roman Towers of Babylon Fortress (Cairo) & Monastery of St. Catherine' },
     ],
     sources: [
       'Roger S. Bagnall, Egypt in Late Antiquity (Princeton University Press)',
-      'Coptic Museum Cairo Collection Guide',
+      'Alan K. Bowman, Egypt After the Pharaohs',
     ],
+    image: ERA_PHOTO_BUNDLES.roman.cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES.roman.cover,
+    gallery: ERA_PHOTO_BUNDLES.roman.gallery,
     accentColor: '#B45309',
     quiz: [
       {
-        id: 'rb-q1',
+        id: 'ro-q1',
         question: {
-          ar: 'ما السمة المميزة للكتابة القبطية التي تطورت في هذا العصر؟',
-          en: 'What characterizes the Coptic script that emerged during this era?',
+          ar: 'ما السمة المميزة للكتابة القبطية التي تطورت في أواخر العصر الروماني بمصر؟',
+          en: 'What characterizes the Coptic script that emerged in late Roman Egypt?',
         },
         options: {
           ar: ['استخدام الأبجدية اليونانية مضافًا إليها 7 حروف من الديموطيقية', 'استخدام المسمارية الآشورية', 'كتابة الأرقام الرومانية فقط'],
@@ -585,54 +733,56 @@ export const ERAS: HistoricalEra[] = [
           ar: 'تُمثل اللغة القبطية المرحلة الأخيرة من تطور اللغة المصرية القديمة، وكُتبت بالأبجدية اليونانية مع 7 أحرف ديموطيقية لأصوات لا توجد في اليونانية.',
           en: 'Coptic is the final stage of the Egyptian language, written in Greek letters plus 7 Demotic characters for Egyptian phonemes.',
         },
-        source: { ar: 'دليل المتحف القبطي بالقاهرة', en: 'Coptic Museum Cairo Guide' },
+        source: { ar: 'روجر باجنال - مصر في العصور المتأخرة', en: 'Roger S. Bagnall, Egypt in Late Antiquity' },
       },
     ],
   },
   {
-    id: 'islamic-modern',
-    order: 10,
-    name: { ar: 'مصر في العصور الإسلامية والحديثة', en: 'Islamic & Modern Egypt' },
-    dateRange: { ar: '641 م – العصر الحاضر', en: '641 CE – Present' },
+    id: 'islamic',
+    order: 12,
+    name: { ar: 'العصر الإسلامي', en: 'Islamic Period' },
+    dateRange: { ar: '641 – 1805 م', en: '641 – 1805 CE' },
     startYear: 641,
-    endYear: 2026,
-    dynasties: { ar: 'الفسطاط والطولونية والفاطمية والأيوبية والمملوكية والعثمانية والحديثة', en: 'Fustat, Tulunid, Fatimid, Ayyubid, Mamluk, Ottoman & Modern Era' },
+    endYear: 1805,
+    dynasties: { ar: 'الفسطاط والطولونية والفاطمية والأيوبية والمملوكية والعثمانية', en: 'Fustat, Tulunid, Fatimid, Ayyubid, Mamluk & Ottoman Eras' },
     summary: {
-      ar: 'القاهرة التاريخية والأزهر الشريف وقلعة صلاح الدين والنهضة الحديثة والمتحف المصري الكبير.',
-      en: 'Historic Cairo, Al-Azhar, Citadel of Saladin, modern renaissance, and the Grand Egyptian Museum.',
+      ar: 'الفسطاط وجامع عمرو بن العاص وابن طولون والأزهر وقلعة صلاح الدين وعمارة المماليك في القاهرة التاريخية.',
+      en: 'Fustat, Mosque of Ibn Tulun, Fatimid Cairo & Al-Azhar, Citadel of Saladin, and Mamluk masterpieces.',
     },
     overview: {
-      ar: 'بدأت الحقبة الإسلامية بتأسيس الفسطاط وجامع عمرو بن العاص عام 641م، ثم العسكر والقطائع (جامع أحمد بن طولون)، وصولًا إلى القاهرة الفاطمية والجامع الأزهر عام 970م. وفي العصر الأيوبي شُيّدت قلعة صلاح الدين، وبلغت العمارة المملوكية ذروتها في شارع المعز ومجمع السلطان حسن. وفي العصر الحديث بدأت نهضة التعليم والهندسة والآثار في القرن التاسع عشر والعشرين وصولًا إلى إنشاء المتحف المصري الكبير ومتحف الحضارة.',
-      en: 'Beginning with the founding of Fustat and Amr ibn al-As Mosque in 641 CE, Egypt flourished through the Tulunid, Fatimid (founding Cairo and Al-Azhar in 969–970 CE), Ayyubid (Citadel of Saladin), and Mamluk eras of monumental stone architecture. Modern Egypt witnessed educational and cultural modernization alongside world-class heritage stewardship, culminating in NMEC and the Grand Egyptian Museum.',
+      ar: 'بدأ العصر الإسلامي بتأسيس مدينة الفسطاط وجامع عمرو بن العاص عام 641م، ثم القطائع وجامع أحمد بن طولون، وصولًا إلى تأسيس القاهرة والجامع الأزهر في العصر الفاطمي (969–970م). وفي العصر الأيوبي أنشأ صلاح الدين قلعة الجبل، وبلغت العمارة الإسلامية الحجرية ذروتها في العصر المملوكي عبر مجمع السلطان حسن وشارع المعز وباب زويلة، لتُصبح القاهرة التاريخية من أغنى مدن التراث الإسلامي في العالم.',
+      en: 'Opening with the founding of Fustat and the Mosque of Amr ibn al-As in 641 CE, Islamic Egypt flourished under the Tulunids (Ibn Tulun Mosque), Fatimids (founding Cairo and Al-Azhar in 969–970 CE), and Ayyubids (Citadel of Saladin). The Mamluk Sultanate elevated stone architecture to unmatched heights at Sultan Hassan Mosque and along Al-Muizz Street—forming UNESCO’s Historic Cairo.',
     },
     keyEvents: [
       { ar: 'تأسيس الفسطاط وبناء جامع عمرو بن العاص (641–642 م)', en: 'Founding of Fustat and Mosque of Amr ibn al-As (641–642 CE)' },
-      { ar: 'تأسيس القاهرة والجامع الأزهر (969–970 م)', en: 'Founding of Cairo and Al-Azhar Mosque (969–970 CE)' },
-      { ar: 'بناء قلعة صلاح الدين الأيوبي وتطوير العمارة المملوكية بالقاهرة', en: 'Construction of Saladin’s Citadel and Mamluk architectural complexes' },
-      { ar: 'افتتاح المتحف القومي للحضارة المصرية وتجهيز المتحف المصري الكبير', en: 'Opening of the National Museum of Egyptian Civilization and Grand Egyptian Museum' },
+      { ar: 'بناء جامع أحمد بن طولون بالقطائع (876–879 م) بمئذنته الملوية', en: 'Construction of Ibn Tulun Mosque (876–879 CE)' },
+      { ar: 'تأسيس القاهرة والجامع الأزهر عام 969–970 م وأبواب القاهرة الفاطمية', en: 'Founding of Fatimid Cairo, Al-Azhar (970 CE), and city gates such as Bab Zuweila' },
+      { ar: 'تشييد قلعة صلاح الدين (1176 م) ومدرسة وجامع السلطان حسن (1356 م)', en: 'Saladin’s Citadel (1176 CE) and Sultan Hassan Complex (1356 CE)' },
     ],
     famousRulers: [
-      { ar: 'أحمد بن طولون وصلاح الدين الأيوبي والظاهر بيبرس', en: 'Ahmad ibn Tulun, Salah al-Din al-Ayyubi, and Baybars' },
-      { ar: 'الناصر محمد بن قلاوون ومحمد علي باشا', en: 'Al-Nasir Muhammad and Muhammad Ali Pasha' },
+      { ar: 'أحمد بن طولون والمعز لدين الله الفاطمي', en: 'Ahmad ibn Tulun and Al-Muizz li-Din Allah' },
+      { ar: 'صلاح الدين الأيوبي والظاهر بيبرس', en: 'Salah al-Din al-Ayyubi (Saladin) and Baybars' },
+      { ar: 'الناصر محمد بن قلاوون والسلطان حسن', en: 'Al-Nasir Muhammad and Sultan Hassan' },
     ],
     achievements: [
-      { ar: 'القاهرة التاريخية بوصفها أحد أغنى مواقع التراث العمراني الإسلامي في العالم', en: 'Historic Cairo as one of the world’s richest living Islamic architectural heritage sites' },
-      { ar: 'إنشاء أول مصلحة للآثار المصرية والمتاحف القومية الكبرى في العصر الحديث', en: 'Establishment of modern Egyptology institutions and major national museums' },
+      { ar: 'إنشاء الجامع الأزهر وجامعته كأقدم مؤسسة تعليمية متصلة العمل بمصر', en: 'Al-Azhar as a millennium-long center of learning and scholarship' },
+      { ar: 'ذروة العمارة الحجرية والمقرنصات والقباب والمشربيات المملوكية', en: 'Architectural mastery of ablaq masonry, muqarnas portals, and carved domes' },
     ],
     monuments: [
-      { ar: 'قلعة صلاح الدين الأيوبي ومسجد السلطان حسن والجامع الأزهر', en: 'Citadel of Saladin, Mosque-Madrasa of Sultan Hassan, and Al-Azhar' },
-      { ar: 'شارع المعز لدين الله الفاطمي والمتحف المصري الكبير', en: 'Al-Muizz Street & the Grand Egyptian Museum (GEM)' },
+      { ar: 'مسجد السلطان حسن وجامع ابن طولون والجامع الأزهر', en: 'Sultan Hassan Complex, Ibn Tulun Mosque, and Al-Azhar' },
+      { ar: 'قلعة صلاح الدين وباب زويلة وشارع المعز لدين الله الفاطمي', en: 'Citadel of Saladin, Bab Zuweila, and Al-Muizz Street' },
     ],
     sources: [
       'Doris Behrens-Abouseif, Islamic Architecture in Cairo',
       'UNESCO World Heritage: Historic Cairo',
-      'Egyptian Ministry of Tourism and Antiquities',
     ],
-    image: '/src/assets/images/cairo_islamic_citadel_1796815646921.jpg',
+    image: ERA_PHOTO_BUNDLES.islamic.cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES.islamic.cover,
+    gallery: ERA_PHOTO_BUNDLES.islamic.gallery,
     accentColor: '#10B981',
     quiz: [
       {
-        id: 'im-q1',
+        id: 'is-q1',
         question: {
           ar: 'في أي عام تأسس الجامع الأزهر بعد بناء مدينة القاهرة الفاطمية؟',
           en: 'In which year was Al-Azhar Mosque founded following the establishment of Fatimid Cairo?',
@@ -649,14 +799,14 @@ export const ERAS: HistoricalEra[] = [
         source: { ar: 'دوريس بهرنس أبو سيف - العمارة الإسلامية في القاهرة', en: 'Doris Behrens-Abouseif, Islamic Architecture in Cairo' },
       },
       {
-        id: 'im-q2',
+        id: 'is-q2',
         question: {
           ar: 'من الذي أمر بإنشاء قلعة الجبل (قلعة القاهرة) على تلال المقطم؟',
           en: 'Who ordered the construction of the Cairo Citadel on the Muqattam Hills?',
         },
         options: {
-          ar: ['صلاح الدين الأيوبي', 'أحمد بن طولون', 'رمسيس الثالث'],
-          en: ['Salah al-Din al-Ayyubi (Saladin)', 'Ahmad ibn Tulun', 'Ramesses III'],
+          ar: ['صلاح الدين الأيوبي', 'أحمد بن طولون', 'بطليموس الثاني'],
+          en: ['Salah al-Din al-Ayyubi (Saladin)', 'Ahmad ibn Tulun', 'Ptolemy II'],
         },
         correctIndex: 0,
         explanation: {
@@ -664,6 +814,87 @@ export const ERAS: HistoricalEra[] = [
           en: 'Saladin initiated construction of the Cairo Citadel in 1176 CE to fortify Cairo and Fustat.',
         },
         source: { ar: 'اليونسكو - القاهرة التاريخية', en: 'UNESCO Historic Cairo' },
+      },
+    ],
+  },
+  {
+    id: 'modern',
+    order: 13,
+    name: { ar: 'مصر الحديثة', en: 'Modern Egypt' },
+    dateRange: { ar: '1805 م – العصر الحاضر', en: '1805 CE – Present' },
+    startYear: 1805,
+    endYear: 2026,
+    dynasties: { ar: 'القرن التاسع عشر والعشرين والحادي والعشرين', en: '19th, 20th & 21st Centuries' },
+    summary: {
+      ar: 'النهضة التعليمية والمعمارية وقناة السويس والسد العالي ومكتبة الإسكندرية والمتحف المصري الكبير.',
+      en: 'Modern state institutions, Suez Canal, Cairo University, Aswan High Dam, Bibliotheca Alexandrina & the Grand Egyptian Museum.',
+    },
+    overview: {
+      ar: 'بدأت ملامح الدولة المصرية الحديثة في مطلع القرن التاسع عشر في عهد محمد علي باشا عبر تحديث التعليم والهندسة والري وإصدار أول مرسوم لحماية الآثار المصرية عام 1835م. وفي القرنين التاسع عشر والعشرين شهدت مصر افتتاح قناة السويس، وتشييد قصر عابدين وجامعة القاهرة (1908م) والسد العالي بأسوان (1970م)، وصولًا إلى إحياء مكتبة الإسكندرية (2002م) وتدشين المتحف القومي للحضارة والمتحف المصري الكبير.',
+      en: 'Modern Egypt emerged in the early 19th century with the modernization of administration, irrigation, printing, higher education, and Egypt’s 1835 Antiquities Protection Decree. The 19th and 20th centuries saw the Suez Canal, Abdeen Palace, Cairo University (1908), and the Aswan High Dam (1970), culminating in the new Bibliotheca Alexandrina (2002) and the Grand Egyptian Museum facing the Giza Plateau.',
+    },
+    keyEvents: [
+      { ar: 'إصدار مرسوم حماية الآثار المصرية (1835 م) وإنشاء مسجد محمد علي بالقلعة', en: '1835 Antiquities Protection Decree & construction of Muhammad Ali Mosque at the Citadel' },
+      { ar: 'تأسيس الجامعة المصرية (جامعة القاهرة) عام 1908 م ونهضة الأدب والعلوم', en: 'Founding of Cairo University in 1908 CE and Egypt’s literary and scientific renaissance' },
+      { ar: 'إنجاز مشروع السد العالي في أسوان (1960–1970 م) وحملة إنقاذ آثار النوبة', en: 'Construction of the Aswan High Dam (1960–1970 CE) and UNESCO Nubian Monument salvage' },
+      { ar: 'افتتاح مكتبة الإسكندرية الجديدة (2002 م) والمتحف المصري الكبير', en: 'Inauguration of the Bibliotheca Alexandrina (2002) and the Grand Egyptian Museum' },
+    ],
+    famousRulers: [
+      { ar: 'محمد علي باشا والخديوي إسماعيل', en: 'Muhammad Ali Pasha and Khedive Ismail' },
+      { ar: 'الدكتور طه حسين وأحمد لطفي السيد (رواد النهضة الفكرية)', en: 'Dr. Taha Hussein and Ahmad Lutfi al-Sayyid' },
+      { ar: 'المعماري حسن فتحي والعالم الدكتور أحمد زويل', en: 'Architect Hassan Fathy and Nobel Laureate Ahmed Zewail' },
+    ],
+    achievements: [
+      { ar: 'مشروعات الهندسة الكبرى: قناة السويس والقناطر والسد العالي', en: 'Major national infrastructure: Suez Canal, Delta Barrages, and Aswan High Dam' },
+      { ar: 'تشييد متاحف عالمية لصون التراث: المتحف القومي للحضارة والمتحف المصري الكبير', en: 'World-class heritage institutions: NMEC, Bibliotheca Alexandrina, and Grand Egyptian Museum' },
+    ],
+    monuments: [
+      { ar: 'مسجد محمد علي بالقلعة وقصر عابدين وقصر البارون وجامعة القاهرة', en: 'Muhammad Ali Mosque, Abdeen Palace, Baron Palace & Cairo University' },
+      { ar: 'السد العالي ومكتبة الإسكندرية والمتحف المصري الكبير', en: 'Aswan High Dam, Bibliotheca Alexandrina & Grand Egyptian Museum' },
+    ],
+    sources: [
+      'Khaled Fahmy, All the Pasha’s Men (Cambridge University Press)',
+      'Egyptian Ministry of Tourism and Antiquities — Grand Egyptian Museum & NMEC',
+      'Bibliotheca Alexandrina Official Institutional History',
+    ],
+    image: ERA_PHOTO_BUNDLES.modern.cover.src,
+    coverPhoto: ERA_PHOTO_BUNDLES.modern.cover,
+    gallery: ERA_PHOTO_BUNDLES.modern.gallery,
+    accentColor: '#14B8A6',
+    quiz: [
+      {
+        id: 'mo-q1',
+        question: {
+          ar: 'في أي عام صدر أول مرسوم مصري حديث لحماية الآثار ومنع تهريبها إلى الخارج؟',
+          en: 'In what year was Egypt’s first modern decree protecting antiquities and banning illicit export issued?',
+        },
+        options: {
+          ar: ['1835 م', '1922 م', '2002 م'],
+          en: ['1835 CE', '1922 CE', '2002 CE'],
+        },
+        correctIndex: 0,
+        explanation: {
+          ar: 'صدر المرسوم عام 1835م في عهد محمد علي باشا لحماية الآثار المصرية وإنشاء أول نواة لمتحف الآثار.',
+          en: 'Issued in 1835 CE under Muhammad Ali Pasha, establishing the legal protection of antiquities and the earliest national collection.',
+        },
+        source: { ar: 'الأرشيف الوطني المصري وهيئة الآثار', en: 'Egyptian National Archives & Antiquities Service' },
+      },
+      {
+        id: 'mo-q2',
+        question: {
+          ar: 'ما الصرح الثقافي الذي افتُتح في الإسكندرية عام 2002 م لإحياء تراث مكتبة الإسكندرية القديمة؟',
+          en: 'Which landmark cultural institution opened in Alexandria in 2002 to revive the ancient Great Library?',
+        },
+        options: {
+          ar: ['مكتبة الإسكندرية الجديدة', 'معبد دندرة', 'قصر عابدين'],
+          en: ['New Bibliotheca Alexandrina', 'Dendera Temple', 'Abdeen Palace'],
+        },
+        correctIndex: 0,
+        explanation: {
+          ar: 'افتُتحت مكتبة الإسكندرية الجديدة عام 2002م بالتعاون مع اليونسكو لتكون مركزًا عالميًا للثقافة والمعرفة.',
+          en: 'The modern Bibliotheca Alexandrina opened in 2002 in partnership with UNESCO as an international center of scholarship.',
+        },
+        source: { ar: 'مكتبة الإسكندرية', en: 'Bibliotheca Alexandrina' },
       },
     ],
   },

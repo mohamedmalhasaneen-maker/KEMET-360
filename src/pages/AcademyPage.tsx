@@ -1,9 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { Award, BookOpen, CheckCircle2, GraduationCap, Printer, XCircle } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  ExternalLink,
+  GraduationCap,
+  Maximize2,
+  Printer,
+  XCircle,
+} from 'lucide-react';
 import { ERAS } from '../data/eras';
 import { useApp } from '../context/AppContext';
 import { gradeQuiz } from '../utils/questLogic';
+import { getEraAllPhotos } from '../utils/eraMedia';
 import { SafeImage } from '../components/SafeImage';
+import { EraGallerySection } from '../components/EraGallerySection';
+import { EraPhotoLightbox } from '../components/EraPhotoLightbox';
 
 export const AcademyPage: React.FC = () => {
   const {
@@ -24,11 +37,20 @@ export const AcademyPage: React.FC = () => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [showCertificate, setShowCertificate] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const allEraPhotos = useMemo(() => getEraAllPhotos(currentEra), [currentEra]);
 
   const handleSelectEra = (id: string) => {
     setSelectedEraId(id);
     setAnswers({});
     setSubmitted(false);
+    setLightboxIndex(null);
+  };
+
+  const openPhotoInLightbox = (photoId: string) => {
+    const idx = allEraPhotos.findIndex((p) => p.id === photoId);
+    setLightboxIndex(idx >= 0 ? idx : 0);
   };
 
   const result = useMemo(
@@ -73,8 +95,8 @@ export const AcademyPage: React.FC = () => {
           </h1>
           <p className="text-sm text-[#BCAE93]">
             {lang === 'ar'
-              ? 'ادرس العصور التاريخية العشرة بمصادر أكاديمية معتمدة، واختبر معرفتك لتحصل على شهادة إتمام.'
-              : 'Study all ten historical eras with academic sources, complete assessments, and earn completion certificates.'}
+              ? `ادرس العصور التاريخية الـ${ERAS.length} بمصادر أكاديمية وصور أثرية حقيقية موثقة، واختبر معرفتك لتحصل على شهادة إتمام.`
+              : `Study all ${ERAS.length} historical eras with academic sources and verified archival photography, complete assessments, and earn certificates.`}
           </p>
         </div>
 
@@ -102,9 +124,11 @@ export const AcademyPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-4 space-y-2">
           <h2 className="text-xs font-semibold text-[#8E826D] px-1 mb-2">
-            {lang === 'ar' ? 'العصور العشرة' : 'All 10 Historical Eras'}
+            {lang === 'ar'
+              ? `العصور التاريخية (${ERAS.length})`
+              : `All ${ERAS.length} Historical Eras`}
           </h2>
-          <div className="space-y-1.5">
+          <div className="flex lg:flex-col overflow-x-auto lg:overflow-visible gap-2 lg:gap-1.5 pb-2 lg:pb-0">
             {ERAS.map((era) => {
               const active = era.id === currentEra.id;
               const completed = progress.completedEras.includes(era.id);
@@ -113,7 +137,7 @@ export const AcademyPage: React.FC = () => {
                   key={era.id}
                   type="button"
                   onClick={() => handleSelectEra(era.id)}
-                  className={`w-full text-start rounded-xl border px-4 py-3 transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`min-w-[210px] lg:min-w-0 lg:w-full shrink-0 text-start rounded-xl border px-4 py-3 transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                     active
                       ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F5EFE2]'
                       : 'border-white/10 bg-[#11151E] text-[#D9CEB8] hover:border-white/25'
@@ -140,15 +164,70 @@ export const AcademyPage: React.FC = () => {
         <article className="lg:col-span-8 space-y-8">
           {/* Era Overview Card */}
           <div className="rounded-2xl border border-white/10 bg-[#11151E] overflow-hidden">
-            {currentEra.image && (
+            {currentEra.coverPhoto ? (
+              <div className="border-b border-white/10 bg-[#0A0D14]">
+                <button
+                  type="button"
+                  onClick={() => openPhotoInLightbox(currentEra.coverPhoto!.id)}
+                  className="group relative block aspect-[16/7] w-full overflow-hidden text-start cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                >
+                  <SafeImage
+                    src={currentEra.coverPhoto.src}
+                    alt={currentEra.coverPhoto.title[lang]}
+                    priority
+                    fallbackLabel={currentEra.name[lang]}
+                    fallbackNotice={
+                      currentEra.imageAvailabilityNote?.[lang] ??
+                      (lang === 'ar'
+                        ? 'صورة الغلاف الأرشيفية غير متاحة حاليًا'
+                        : 'Archival cover photograph currently unavailable')
+                    }
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                  <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 rounded-md border border-[#D4AF37]/40 bg-black/75 px-2.5 py-1 text-[11px] font-semibold text-[#E5C158]">
+                    <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'صورة الغلاف الموثقة' : 'Verified Cover Photo'}</span>
+                  </span>
+                  <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 rounded-md border border-[#D4AF37]/50 bg-black/80 px-3 py-1.5 text-xs font-semibold text-[#F5EFE2] group-hover:text-[#E5C158]">
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{lang === 'ar' ? 'تكبير وفحص الصورة' : 'Zoom & Inspect'}</span>
+                  </span>
+                </button>
+                <div className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs border-t border-white/10">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="font-semibold text-[#F5EFE2] truncate">
+                      {currentEra.coverPhoto.title[lang]}
+                    </div>
+                    <div className="text-[11px] text-[#BCAE93] line-clamp-1">
+                      {currentEra.coverPhoto.description[lang]}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0 text-[11px] text-[#8E826D]">
+                    <span className="font-mono-num text-[#E5C158]">
+                      {currentEra.coverPhoto.periodOrDate[lang]}
+                    </span>
+                    <a
+                      href={currentEra.coverPhoto.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex items-center gap-1 text-[#60A5FA] hover:text-[#E5C158]"
+                    >
+                      <span>{currentEra.coverPhoto.license}</span>
+                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ) : currentEra.image ? (
               <div className="aspect-[16/7] w-full overflow-hidden border-b border-white/10">
                 <SafeImage
                   src={currentEra.image}
                   alt={currentEra.name[lang]}
+                  priority
                   className="w-full h-full object-cover"
                 />
               </div>
-            )}
+            ) : null}
             <div className="p-6 sm:p-8 space-y-6">
               <div className="space-y-2 border-b border-white/10 pb-5">
                 <div className="text-xs font-mono-num text-[#E5C158]">
@@ -239,6 +318,15 @@ export const AcademyPage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Verified Photographic Gallery for Active Era */}
+          <EraGallerySection
+            eraName={currentEra.name[lang]}
+            photos={currentEra.gallery ?? []}
+            availabilityNote={currentEra.imageAvailabilityNote}
+            lang={lang}
+            onOpenPhoto={(photo) => openPhotoInLightbox(photo.id)}
+          />
 
           {/* Interactive Era Quiz */}
           <form
@@ -434,6 +522,16 @@ export const AcademyPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+      {/* Zoomable Lightbox Modal for Era Photographs */}
+      {lightboxIndex !== null && allEraPhotos.length > 0 && (
+        <EraPhotoLightbox
+          photos={allEraPhotos}
+          initialIndex={lightboxIndex}
+          eraTitle={currentEra.name[lang]}
+          lang={lang}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </div>
   );
