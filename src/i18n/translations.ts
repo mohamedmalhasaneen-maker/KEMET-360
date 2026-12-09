@@ -1,0 +1,110 @@
+import type { Lang, PageId, SiteCategory } from '../types';
+
+export interface NavItem {
+  id: PageId;
+  label: { ar: string; en: string };
+}
+
+export const PRIMARY_NAV: NavItem[] = [
+  { id: 'home', label: { ar: 'الرئيسية', en: 'Home' } },
+  { id: 'academy', label: { ar: 'الأكاديمية', en: 'Academy' } },
+  { id: 'museum', label: { ar: 'المتحف 3D', en: '3D Museum' } },
+  { id: 'map', label: { ar: 'الخريطة', en: 'Map' } },
+  { id: 'historian', label: { ar: 'المؤرخ الذكي', en: 'AI Historian' } },
+];
+
+export const SECONDARY_NAV: NavItem[] = [
+  { id: 'timeline', label: { ar: 'الخط الزمني', en: 'Timeline' } },
+  { id: 'kings', label: { ar: 'الملوك والشخصيات', en: 'Kings & Figures' } },
+  { id: 'quest', label: { ar: 'مغامرات عبر الزمن', en: 'Egypt Quest' } },
+  { id: 'discover', label: { ar: 'السياحة الثقافية', en: 'Discover Egypt' } },
+  { id: 'about', label: { ar: 'من نحن والتوثيق', en: 'About & Docs' } },
+];
+
+export const ALL_NAV: NavItem[] = [...PRIMARY_NAV, ...SECONDARY_NAV];
+
+export const CATEGORY_LABELS: Record<SiteCategory, { ar: string; en: string }> = {
+  pyramids: { ar: 'الأهرامات', en: 'Pyramids' },
+  temples: { ar: 'المعابد', en: 'Temples' },
+  tombs: { ar: 'المقابر', en: 'Tombs' },
+  museums: { ar: 'المتاحف', en: 'Museums' },
+  islamic: { ar: 'المواقع الإسلامية', en: 'Islamic Heritage' },
+  coptic: { ar: 'المواقع القبطية', en: 'Coptic Heritage' },
+  modern: { ar: 'المواقع التاريخية الحديثة', en: 'Modern Landmarks' },
+};
+
+export const UI_COPY = {
+  brand: 'EGYPT 360',
+  more: { ar: 'المزيد', en: 'Explore' },
+  signIn: { ar: 'تسجيل الدخول', en: 'Sign In' },
+  signOut: { ar: 'تسجيل الخروج', en: 'Sign Out' },
+  guestMode: { ar: 'وضع الزائر', en: 'Guest Mode' },
+  installApp: { ar: 'تثبيت التطبيق', en: 'Install App' },
+  offlineBanner: {
+    ar: 'وضع عدم الاتصال — المحتوى التعليمي المخزن متاح، بينما المؤرخ الذكي والخرائط الخارجية تتطلب إنترنت.',
+    en: 'Offline Mode — Cached educational content is available. AI Historian and external map directions require an internet connection.',
+  },
+  hero: {
+    kicker: {
+      ar: 'بوابة رقمية موثقة لاستكشاف سبعة آلاف عام من التاريخ',
+      en: 'A documented digital portal into seven millennia of Egyptian civilization',
+    },
+    title: {
+      ar: 'اكتشف حضارة أبهرت العالم',
+      en: 'Discover a Civilization That Inspired the World',
+    },
+    subtitle: {
+      ar: 'منصة تفاعلية متكاملة تجمع بين أكاديمية التاريخ الموثق، المتحف الافتراضي ثلاثي الأبعاد، الخريطة الأثرية، المؤرخ الذكي، والمغامرات التعليمية.',
+      en: 'An interactive digital museum uniting a verified historical academy, 3D virtual halls, an archaeological map, an AI historian, and educational quests.',
+    },
+    ctaPrimary: { ar: 'ابدأ رحلتك', en: 'Start Your Journey' },
+    ctaSecondary: { ar: 'استكشف المتحف', en: 'Explore the Museum' },
+  },
+  homeSections: {
+    landmarksTitle: { ar: 'أبرز المعالم المصرية', en: 'Iconic Egyptian Landmarks' },
+    landmarksDesc: {
+      ar: 'معالم أثرية وتاريخية موثقة بالإحداثيات الجغرافية والبيانات التاريخية.',
+      en: 'Documented archaeological and historical landmarks with verified coordinates.',
+    },
+    erasTitle: { ar: 'الحضارات والعصور التاريخية', en: 'Historical Civilizations & Eras' },
+    erasDesc: {
+      ar: 'رحلة متصلة من مصر قبل الأسرات حتى العصور الإسلامية والحديثة.',
+      en: 'A continuous journey from Predynastic Egypt to Islamic and Modern eras.',
+    },
+    museumTitle: { ar: 'المتحف المصري الافتراضي ثلاثي الأبعاد', en: 'Virtual 3D Egyptian Museum' },
+    museumDesc: {
+      ar: 'سبع قاعات متخصصة تجمع بين النماذج الهندسية التفاعلية واللوحات الأرشيفية الموثقة.',
+      en: 'Seven curated halls combining interactive 3D reconstructions and documented archival plates.',
+    },
+    historianTitle: { ar: 'المؤرخ الذكي – AI HISTORIAN', en: 'AI Historian' },
+    historianDesc: {
+      ar: 'مساعد تاريخي متخصص يفرّق بوضوح بين الحقائق التاريخية والنظريات العلمية مع تحليل الصور الأثرية.',
+      en: 'A specialized history guide distinguishing verified facts from scholarly theories, with artifact image analysis.',
+    },
+    questTitle: { ar: 'مغامرات عبر الزمن – EGYPT QUEST', en: 'Egypt Quest – Adventures Through Time' },
+    questDesc: {
+      ar: 'خمس ألعاب معرفية تختبر الفهم التاريخي وتمنحك نقاط XP وشارات وشهادات إتمام.',
+      en: 'Five knowledge-driven games testing historical mastery with XP, badges, and certificates.',
+    },
+    discoverTitle: { ar: 'اكتشف مصر والسياحة الثقافية', en: 'Explore Egypt & Cultural Tourism' },
+    discoverDesc: {
+      ar: 'خريطة تفاعلية دقيقة للمحافظات والمواقع ومسارات سياحية ثقافية بالعربية والإنجليزية.',
+      en: 'Interactive archaeological map and curated cultural itineraries in Arabic and English.',
+    },
+    statsTitle: { ar: 'محتوى المنصة بالأرقام', en: 'Platform Scope in Verified Numbers' },
+  },
+  footer: {
+    tagline: {
+      ar: 'EGYPT 360 — بوابة تعليمية وثقافية موثقة لاستكشاف التراث المصري.',
+      en: 'EGYPT 360 — A verified educational and cultural portal to Egyptian heritage.',
+    },
+    copyright: {
+      ar: 'جميع الحقوق محفوظة © EGYPT 360',
+      en: 'All rights reserved © EGYPT 360',
+    },
+  },
+} as const;
+
+export function t(obj: { ar: string; en: string }, lang: Lang): string {
+  return obj[lang];
+}
