@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'EGYPT 360 — بوابتك لاكتشاف الحضارة المصرية',
           short_name: 'EGYPT 360',
           description:
-            'منصة رقمية تفاعلية لاستكشاف الحضارة المصرية عبر المتحف الافتراضي والأكاديمية والمؤرخ الذكي والخريطة الأثرية.',
+            'منصة رقمية تفاعلية لاستكشاف الحضارة المصرية عبر الجولة الافتراضية للمتحف المصري والأكاديمية والمؤرخ الذكي والخريطة الأثرية.',
           start_url: '/',
           scope: '/',
           display: 'standalone',
@@ -49,7 +49,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}'],
-          globIgnores: ['era-photos/**', 'site-photos/**'],
+          globIgnores: ['era-photos/**', 'site-photos/**', 'museum-photos/**'],
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -59,12 +59,12 @@ export default defineConfig(() => {
               handler: 'NetworkOnly',
             },
             {
-              urlPattern: /^\/(?:era-photos|site-photos)\/.*/i,
+              urlPattern: /^\/(?:era-photos|site-photos|museum-photos)\/.*/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'egypt360-era-photos',
                 expiration: {
-                  maxEntries: 150,
+                  maxEntries: 250,
                   maxAgeSeconds: 60 * 60 * 24 * 90,
                 },
                 cacheableResponse: { statuses: [0, 200] },

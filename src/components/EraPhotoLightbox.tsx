@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { EraPhoto, Lang } from '../types';
 import { clampZoomScale, stepGalleryIndex } from '../utils/eraMedia';
+import { logImageLoadError, resolveSafeImageUrl } from '../utils/imageRegistry';
 import { SafeImage } from './SafeImage';
 
 interface EraPhotoLightboxProps {
@@ -158,8 +159,9 @@ export const EraPhotoLightbox: React.FC<EraPhotoLightboxProps> = ({
                 }}
               >
                 <img
-                  src={currentPhoto.src}
+                  src={resolveSafeImageUrl(currentPhoto.src) ?? currentPhoto.src}
                   alt={currentPhoto.title[lang]}
+                  onError={() => logImageLoadError(currentPhoto.src, `lightbox:${currentPhoto.id}`)}
                   className="max-h-[54vh] lg:max-h-[68vh] w-auto object-contain rounded-lg border border-white/10 shadow-lg select-none"
                   style={
                     zoomScale > 1

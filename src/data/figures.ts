@@ -62,7 +62,7 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
       { ar: 'الهرم الأكبر بالجيزة ومراكب خوفو الشمسية (بالمتحف المصري الكبير)', en: 'Great Pyramid of Giza & Khufu Solar Boats (GEM)' },
     ],
     sources: ['Pierre Tallet, Les Papyrus de la Mer Rouge', 'Mark Lehner, Giza Plateau Mapping Project'],
-    image: '/src/assets/images/hero_egypt_panorama_1796815644182.jpg',
+    image: '/era-photos/old-kingdom/01-giza-pyramids.jpg',
     cartoucheGlyphs: '𓐍𓅱𓆑𓅱',
   },
   {
@@ -189,7 +189,7 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
       { ar: 'مقبرة KV62 بوادي الملوك ومجموعته الكاملة بالمتحف المصري الكبير', en: 'Tomb KV62 & full collection at the Grand Egyptian Museum' },
     ],
     sources: ['Nicholas Reeves, The Complete Tutankhamun', 'Grand Egyptian Museum'],
-    image: '/src/assets/images/museum_tut_mask_1796815644812.jpg',
+    image: '/era-photos/new-kingdom/04-tutankhamun-mask.jpg',
     cartoucheGlyphs: '𓇋𓏠𓈖𓏏𓅱𓏏𓋹𓋴',
   },
   {
@@ -211,7 +211,7 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
       { ar: 'معبدا أبو سمبل والرامسيوم ومعبد الأقصر (الصرح الأول)', en: 'Abu Simbel Temples, Ramesseum, and Luxor Temple Pylon' },
     ],
     sources: ['Kenneth Kitchen, Pharaoh Triumphant', 'UNESCO Nubian Monuments'],
-    image: '/src/assets/images/abu_simbel_facade_1796815645433.jpg',
+    image: '/era-photos/new-kingdom/03-abu-simbel-ramesses.jpg',
     cartoucheGlyphs: '𓇳𓄊𓌷𓂝𓏏𓁟𓇋𓏠𓈖',
   },
   {
@@ -254,7 +254,7 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
       { ar: 'قلعة صلاح الدين الأيوبي وباب القلعة والأسوار الشرقية للقاهرة', en: 'Citadel of Cairo & Eastern City Walls' },
     ],
     sources: ['Anne-Marie Eddé, Saladin (Harvard University Press)', 'UNESCO Historic Cairo'],
-    image: '/src/assets/images/cairo_islamic_citadel_1796815646921.jpg',
+    image: '/era-photos/islamic/06-citadel-of-saladin.jpg',
     cartoucheGlyphs: 'صلاح الدين',
   },
   {
@@ -276,7 +276,7 @@ export const HISTORICAL_FIGURES: HistoricalFigure[] = [
       { ar: 'مسجد محمد علي (الجامع المرمر) بقلعة صلاح الدين وقصر شبرا', en: 'Alabaster Mosque of Muhammad Ali at the Citadel & Shubra Palace' },
     ],
     sources: ['Khaled Fahmy, All the Pasha’s Men', 'Egyptian National Archives'],
-    image: '/src/assets/images/cairo_islamic_citadel_1796815646921.jpg',
+    image: '/era-photos/modern/01-muhammad-ali-mosque.jpg',
     cartoucheGlyphs: 'محمد علي',
   },
   {

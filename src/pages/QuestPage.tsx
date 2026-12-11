@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -23,14 +23,13 @@ import {
   TOMB_MYSTERY_STAGES,
 } from '../data/quests';
 import { checkChronologyOrder, gradeQuiz, xpForNextLevel } from '../utils/questLogic';
-import { fetchLeaderboardTop } from '../firebase/service';
-import type { ChronologyItem, LeaderboardEntry } from '../types';
+import type { ChronologyItem } from '../types';
 import { SafeImage } from '../components/SafeImage';
 
 type QuestGameId = 'identify' | 'chronology' | 'tomb' | 'pharaohs' | 'time-journey';
 
 export const QuestPage: React.FC = () => {
-  const { lang, progress, awardProgress, user, loginWithGoogle, navigate } = useApp();
+  const { lang, progress, awardProgress, navigate } = useApp();
 
   const [activeGame, setActiveGame] = useState<QuestGameId>('identify');
 
@@ -67,22 +66,6 @@ export const QuestPage: React.FC = () => {
   const [journeyChoice, setJourneyChoice] = useState<string | null>(null);
   const [journeyScore, setJourneyScore] = useState(0);
   const [journeyFinished, setJourneyFinished] = useState(false);
-
-  // Leaderboard
-  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
-  const [lbLoading, setLbLoading] = useState(false);
-
-  useEffect(() => {
-    if (!user) {
-      setLeaderboard([]);
-      return;
-    }
-    setLbLoading(true);
-    fetchLeaderboardTop()
-      .then((rows) => setLeaderboard(rows))
-      .catch((err) => console.error('Leaderboard load skipped:', err))
-      .finally(() => setLbLoading(false));
-  }, [user, progress.xp]);
 
   const currentIdentify = IDENTIFY_ARTIFACT_CHALLENGES[identifyIdx];
   const currentTomb = TOMB_MYSTERY_STAGES[tombStageIdx];
@@ -212,8 +195,8 @@ export const QuestPage: React.FC = () => {
           </h1>
           <p className="text-sm text-[#BCAE93]">
             {lang === 'ar'
-              ? 'اجمع نقاط الخبرة XP، افتح الشارات الملكية والشهادات، وتابع تقدمك محليًا أو عبر السحابة عند تسجيل الدخول.'
-              : 'Earn XP through 5 knowledge-driven games, unlock badges and certificates, and sync your rank.'}
+              ? 'اجمع نقاط الخبرة XP، افتح الشارات الملكية والشهادات، وتابع تقدمك مباشرة دون الحاجة لتسجيل حساب.'
+              : 'Earn XP through 5 knowledge-driven games, unlock badges and certificates, and track your progress directly without an account.'}
           </p>
         </div>
 
@@ -748,50 +731,28 @@ export const QuestPage: React.FC = () => {
           <div className="rounded-2xl border border-[#D4AF37]/25 bg-[#11151E] p-5 space-y-4">
             <div className="flex items-center gap-2 text-sm font-bold text-[#E5C158]">
               <Trophy className="w-4 h-4" />
-              <span>{lang === 'ar' ? 'لوحة الشرف السحابية' : 'Cloud Leaderboard'}</span>
+              <span>{lang === 'ar' ? 'سجل الإنجازات والشهادات' : 'Achievements & Progress'}</span>
             </div>
 
-            {!user ? (
-              <div className="space-y-3 text-xs text-[#BCAE93]">
-                <p>
-                  {lang === 'ar'
-                    ? 'يتم حفظ تقدمك حاليًا محليًا. سجّل الدخول بحساب Google لمزامنة نقاطك وعرض لوحة الشرف.'
-                    : 'Your progress is saved locally. Sign in with Google to sync XP to the cloud leaderboard.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={loginWithGoogle}
-                  className="w-full rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#090B0F] cursor-pointer"
-                >
-                  {lang === 'ar' ? 'تسجيل الدخول للمزامنة' : 'Sign In to Sync'}
-                </button>
+            <div className="space-y-2.5 text-xs text-[#BCAE93]">
+              <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0A0D14] px-3 py-2">
+                <span>{lang === 'ar' ? 'العصور المكتملة' : 'Completed Eras'}</span>
+                <span className="font-mono-num font-bold text-[#E5C158]">
+                  {progress.completedEras.length} / {ERAS.length}
+                </span>
               </div>
-            ) : lbLoading ? (
-              <div className="text-xs text-[#8E826D]">
-                {lang === 'ar' ? 'جارٍ تحديث الترتيب...' : 'Loading leaderboard...'}
+              <div className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0A0D14] px-3 py-2">
+                <span>{lang === 'ar' ? 'الشهادات المحرزة' : 'Certificates Earned'}</span>
+                <span className="font-mono-num font-bold text-[#60A5FA]">
+                  {progress.certificates.length}
+                </span>
               </div>
-            ) : leaderboard.length === 0 ? (
-              <div className="text-xs text-[#8E826D]">
+              <p className="text-[11px] text-[#8E826D] leading-relaxed">
                 {lang === 'ar'
-                  ? 'لا توجد نتائج مسجلة بعد — ابدأ بحصد XP لتتصدر القائمة.'
-                  : 'No entries yet — complete quests to appear on the board.'}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {leaderboard.map((row, idx) => (
-                  <div
-                    key={row.uid}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0A0D14] px-3 py-2 text-xs"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono-num font-bold text-[#E5C158]">#{idx + 1}</span>
-                      <span className="text-[#F5EFE2] truncate">{row.displayName}</span>
-                    </div>
-                    <span className="font-mono-num text-[#60A5FA] shrink-0">{row.xp} XP</span>
-                  </div>
-                ))}
-              </div>
-            )}
+                  ? 'يتم حفظ نقاطك وشاراتك تلقائياً على جهازك لتتمكن من متابعة رحلتك مباشرة في أي وقت.'
+                  : 'Your XP and unlocked badges are saved automatically on this device so you can continue anytime.'}
+              </p>
+            </div>
           </div>
         </aside>
       </div>

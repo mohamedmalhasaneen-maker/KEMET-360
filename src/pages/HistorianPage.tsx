@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpenCheck,
   Check,
   Copy,
   ImagePlus,
+  RotateCcw,
   Send,
   Sparkles,
   Trash2,
@@ -14,9 +15,11 @@ import {
 import { useApp } from '../context/AppContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { saveHistorianChatToCloud } from '../firebase/service';
+import { postSafeJson, streamHistorianChat } from '../utils/apiClient';
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_BYTES,
+  type HistorianChatInput,
   type HistorianMode,
 } from '../utils/historianValidation';
 
@@ -78,8 +81,15 @@ export const HistorianPage: React.FC = () => {
   const [prompt, setPrompt] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadSavedHistory());
   const [loading, setLoading] = useState(false);
+  const [streamingMsg, setStreamingMsg] = useState<{ text: string; mode: HistorianMode } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const inFlightRef = useRef(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastPayloadRef = useRef<{ payload: HistorianChatInput; displayText: string } | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Image attachment state
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -100,6 +110,19 @@ export const HistorianPage: React.FC = () => {
       // ignore quota errors
     }
   }, [messages]);
+
+  useEffect(() => {
+    const el = chatScrollRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages.length, streamingMsg?.text, loading]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -142,29 +165,97 @@ export const HistorianPage: React.FC = () => {
     setImagePayload(null);
   };
 
+  const executeHistorianRequest = async (
+    payload: HistorianChatInput,
+    userDisplayText: string,
+  ) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    setErrorMsg(null);
+    setCanRetry(false);
+    setLoading(true);
+    setStreamingMsg({ text: '', mode: payload.mode });
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    lastPayloadRef.current = { payload, displayText: userDisplayText };
+
+    try {
+      const result = await streamHistorianChat(
+        payload,
+        {
+          signal: controller.signal,
+          onChunk: (_delta, accumulated) => {
+            setStreamingMsg({ text: accumulated, mode: payload.mode });
+          },
+        },
+        30_000,
+      );
+
+      const modelMsg: ChatMessage = {
+        id: `m-${Date.now()}`,
+        role: 'model',
+        text: result.answer,
+        mode: result.mode,
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, modelMsg]);
+      setStreamingMsg(null);
+      lastPayloadRef.current = null;
+      clearAttachedImage();
+
+      if (user && user.emailVerified) {
+        saveHistorianChatToCloud(user.uid, userDisplayText, result.answer, result.mode, result.lang).catch((err) =>
+          console.error('Failed saving historian chat:', err),
+        );
+      }
+    } catch (err) {
+      console.error('[HistorianPage] Request failed:', err);
+      setStreamingMsg(null);
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : lang === 'ar'
+            ? 'تعذر إتمام الطلب حاليًا. يرجى المحاولة مرة أخرى.'
+            : 'Unable to complete your request right now. Please try again.',
+      );
+      setCanRetry(true);
+    } finally {
+      inFlightRef.current = false;
+      abortRef.current = null;
+      setLoading(false);
+    }
+  };
+
   const handleSend = async (customPrompt?: string) => {
+    if (inFlightRef.current || loading) return;
+
     const activePrompt = (customPrompt ?? prompt).trim();
     if (!activePrompt && !imagePayload) {
       setErrorMsg(
         lang === 'ar' ? 'يرجى كتابة سؤال تاريخي أو إرفاق صورة.' : 'Enter a question or attach an image.',
       );
+      setCanRetry(false);
       return;
     }
     if (!isOnline) {
       setErrorMsg(
         lang === 'ar'
-          ? 'المؤرخ الذكي يتطلب اتصالًا بالإنترنت.'
-          : 'AI Historian requires an active internet connection.',
+          ? 'انقطع الاتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.'
+          : 'You are offline. Please check your internet connection and retry.',
       );
+      setCanRetry(false);
       return;
     }
-
-    setErrorMsg(null);
-    setLoading(true);
 
     const userDisplayText =
       activePrompt ||
       (lang === 'ar' ? 'تحليل صورة أثرية مرفقة' : 'Analyze attached artifact or monument image');
+
+    const recentHistory = messages.slice(-4).map((m) => ({
+      role: m.role,
+      text: m.text.slice(0, 600),
+    }));
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -175,56 +266,33 @@ export const HistorianPage: React.FC = () => {
       createdAt: new Date().toISOString(),
     };
 
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
+    setMessages((prev) => [...prev, userMsg]);
     if (!customPrompt) setPrompt('');
 
-    try {
-      const historyForApi = messages.slice(-6).map((m) => ({
-        role: m.role,
-        text: m.text,
-      }));
+    const payload: HistorianChatInput = {
+      prompt: activePrompt,
+      mode,
+      lang,
+      stream: true,
+      ...(recentHistory.length > 0 ? { history: recentHistory } : {}),
+      ...(imagePayload ? { image: imagePayload } : {}),
+    };
 
-      const res = await fetch('/api/historian/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: activePrompt,
-          mode,
-          lang,
-          history: historyForApi,
-          image: imagePayload,
-        }),
-      });
+    await executeHistorianRequest(payload, userDisplayText);
+  };
 
-      const data = (await res.json()) as { answer?: string; error?: string };
-      if (!res.ok || !data.answer) {
-        throw new Error(
-          data.error ||
-            (lang === 'ar' ? 'تعذر الحصول على رد من المؤرخ الذكي.' : 'Failed to receive AI response.'),
-        );
-      }
-
-      const modelMsg: ChatMessage = {
-        id: `m-${Date.now()}`,
-        role: 'model',
-        text: data.answer,
-        mode,
-        createdAt: new Date().toISOString(),
-      };
-      setMessages((prev) => [...prev, modelMsg]);
-      clearAttachedImage();
-
-      if (user && user.emailVerified) {
-        saveHistorianChatToCloud(user.uid, userDisplayText, data.answer, mode, lang).catch((err) =>
-          console.error('Failed saving historian chat:', err),
-        );
-      }
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Request failed');
-    } finally {
-      setLoading(false);
+  const handleRetry = async () => {
+    if (!lastPayloadRef.current || inFlightRef.current || loading) return;
+    if (!isOnline) {
+      setErrorMsg(
+        lang === 'ar'
+          ? 'لا يزال الاتصال بالإنترنت مقطوعًا. يرجى إعادة الاتصال ثم المحاولة.'
+          : 'Still offline. Please reconnect to the internet and try again.',
+      );
+      return;
     }
+    const { payload, displayText } = lastPayloadRef.current;
+    await executeHistorianRequest(payload, displayText);
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -239,6 +307,7 @@ export const HistorianPage: React.FC = () => {
 
   const handleGenerateQuiz = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (quizLoading) return;
     const topic = quizTopic.trim();
     if (!topic) return;
     if (!isOnline) {
@@ -257,18 +326,28 @@ export const HistorianPage: React.FC = () => {
     setQuizSubmitted(false);
 
     try {
-      const res = await fetch('/api/historian/quiz', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, lang }),
-      });
-      const data = (await res.json()) as GeneratedQuiz & { error?: string };
-      if (!res.ok || !Array.isArray(data.questions)) {
-        throw new Error(data.error || 'Quiz generation failed');
+      const data = await postSafeJson<GeneratedQuiz>(
+        '/api/historian/quiz',
+        { topic, lang },
+        lang,
+        28_000,
+      );
+      if (!Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error(
+          lang === 'ar'
+            ? 'تعذر إعداد أسئلة الاختبار حاليًا. يرجى المحاولة مرة أخرى.'
+            : 'Unable to prepare quiz questions right now. Please try again.',
+        );
       }
       setGeneratedQuiz(data);
     } catch (err) {
-      setQuizError(err instanceof Error ? err.message : 'Error generating quiz');
+      setQuizError(
+        err instanceof Error
+          ? err.message
+          : lang === 'ar'
+            ? 'تعذر إنشاء الاختبار حاليًا.'
+            : 'Error generating quiz',
+      );
     } finally {
       setQuizLoading(false);
     }
@@ -373,8 +452,11 @@ export const HistorianPage: React.FC = () => {
           </div>
 
           {/* Chat Thread */}
-          <div className="rounded-2xl border border-white/10 bg-[#11151E] p-4 sm:p-6 space-y-4 min-h-[340px] max-h-[540px] overflow-y-auto">
-            {messages.length === 0 ? (
+          <div
+            ref={chatScrollRef}
+            className="rounded-2xl border border-white/10 bg-[#11151E] p-4 sm:p-6 space-y-4 min-h-[340px] max-h-[540px] overflow-y-auto"
+          >
+            {messages.length === 0 && !streamingMsg ? (
               <div className="py-12 text-center space-y-3">
                 <Sparkles className="w-8 h-8 text-[#D4AF37] mx-auto" />
                 <p className="text-sm text-[#BCAE93] max-w-md mx-auto">
@@ -443,10 +525,19 @@ export const HistorianPage: React.FC = () => {
             )}
 
             {loading && (
-              <div className="text-xs text-[#60A5FA] animate-pulse">
-                {lang === 'ar'
-                  ? 'جارٍ البحث التاريخي وصياغة الإجابة الموثقة...'
-                  : 'Consulting historical sources and composing response...'}
+              <div className="flex flex-col items-start">
+                <div className="max-w-[90%] rounded-2xl border border-[#D4AF37]/30 bg-[#0A0D14] px-4 py-3 text-sm leading-relaxed space-y-2 text-[#E8DFCE]">
+                  {streamingMsg?.text ? (
+                    <div className="whitespace-pre-wrap">{streamingMsg.text}</div>
+                  ) : null}
+                  <div className="flex items-center gap-2 text-xs text-[#60A5FA] animate-pulse">
+                    <span>
+                      {lang === 'ar'
+                        ? 'المؤرخ يكتب الإجابة...'
+                        : 'AI Historian is writing...'}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -454,9 +545,20 @@ export const HistorianPage: React.FC = () => {
           {errorMsg && (
             <div
               role="alert"
-              className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+              className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200 flex flex-wrap items-center justify-between gap-3"
             >
-              {errorMsg}
+              <span>{errorMsg}</span>
+              {canRetry && (
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/50 bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500/30 cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -502,11 +604,17 @@ export const HistorianPage: React.FC = () => {
               rows={3}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               disabled={!isOnline || loading}
               placeholder={
                 lang === 'ar'
-                  ? 'اكتب سؤالك عن التاريخ المصري أو الحضارة أو الآثار...'
-                  : 'Ask a question about Egyptian civilization, dynasties, or artifacts...'
+                  ? 'اكتب سؤالك عن التاريخ المصري أو الحضارة أو الآثار... (Enter للإرسال)'
+                  : 'Ask a question about Egyptian civilization, dynasties, or artifacts... (Press Enter to send)'
               }
               className="w-full rounded-xl border border-white/15 bg-[#0A0D14] px-4 py-3 text-sm text-[#F5EFE2] placeholder:text-[#7A705E] focus:border-[#D4AF37] focus:outline-none disabled:opacity-50"
             />

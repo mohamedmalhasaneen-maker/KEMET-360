@@ -1,30 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { TAHRIR_MUSEUM_HALLS, MONUMENTS_ENCYCLOPEDIA, MonumentEncyclopediaEntry } from '../data/galleriesData';
-import type { EraPhoto, BilingualText } from '../types';
+import type { EraPhoto } from '../types';
 import { EraPhotoLightbox } from '../components/EraPhotoLightbox';
+import { SafeImage } from '../components/SafeImage';
+import { normalizeBilingualText, normalizeImageRecord } from '../utils/imageRegistry';
 import {
   Image as ImageIcon,
   Search,
-  Plus,
-  Trash2,
-  Edit3,
-  ExternalLink,
-  Shield,
   Layers,
   MapPin,
   Sparkles,
-  Info,
-  CheckCircle,
 } from 'lucide-react';
 import { db } from '../firebase/config';
-import { collection, getDocs, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 
 export const GalleriesPage: React.FC = () => {
-  const { lang, user } = useApp();
+  const { lang } = useApp();
   const isAr = lang === 'ar';
 
-  const [activeTab, setActiveTab] = useState<'tahrir' | 'monuments' | 'admin'>('tahrir');
+  const [activeTab, setActiveTab] = useState<'tahrir' | 'monuments'>('tahrir');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeMonument, setActiveMonument] = useState<MonumentEncyclopediaEntry | null>(null);
@@ -34,97 +29,43 @@ export const GalleriesPage: React.FC = () => {
   const [currentPhotosList, setCurrentPhotosList] = useState<EraPhoto[]>([]);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState<number>(0);
 
-  // Firestore dynamic custom photos
+  // Read-only Firestore dynamic gallery photos (if curated entries exist)
   const [customPhotos, setCustomPhotos] = useState<EraPhoto[]>([]);
-  const [loadingCustom, setLoadingCustom] = useState<boolean>(false);
-
-  // Admin Form state
-  const [newTitleAr, setNewTitleAr] = useState('');
-  const [newTitleEn, setNewTitleEn] = useState('');
-  const [newDescAr, setNewDescAr] = useState('');
-  const [newDescEn, setNewDescEn] = useState('');
-  const [newSrcUrl, setNewSrcUrl] = useState('');
-  const [newAttribution, setNewAttribution] = useState('');
-  const [targetMonumentId, setTargetMonumentId] = useState('giza-pyramids');
-  const [adminMsg, setAdminMsg] = useState('');
 
   useEffect(() => {
-    fetchCustomGalleries();
-  }, []);
-
-  const fetchCustomGalleries = async () => {
-    try {
-      setLoadingCustom(true);
-      const snap = await getDocs(collection(db, 'galleries'));
-      const items: EraPhoto[] = [];
-      snap.forEach((d) => {
-        const data = d.data();
-        items.push({
-          id: d.id,
-          src: data.src,
-          title: data.title,
-          description: data.description,
-          periodOrDate: data.periodOrDate || { ar: 'صورة مضافة حديثاً', en: 'Newly added photo' },
-          sourceName: data.sourceName || { ar: 'موسوعة EGYPT 360', en: 'EGYPT 360 Encyclopedia' },
-          sourceUrl: data.sourceUrl || data.src,
-          license: data.license || 'CC BY-SA 4.0',
-          licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-          attribution: data.attribution || 'EGYPT 360 Contributor',
+    let active = true;
+    const fetchCustomGalleries = async () => {
+      try {
+        const snap = await getDocs(collection(db, 'galleries'));
+        const items: EraPhoto[] = [];
+        snap.forEach((d) => {
+          const data = d.data() as Record<string, unknown>;
+          const norm = normalizeImageRecord(data, {
+            fallbackUrl: '/site-photos/egyptian-museum-tahrir.jpg',
+          });
+          items.push({
+            id: d.id,
+            src: norm.imageUrl,
+            title: norm.title,
+            description: norm.description,
+            periodOrDate: normalizeBilingualText(data.periodOrDate, 'صورة أرشيفية موثقة', 'Verified archival photo'),
+            sourceName: normalizeBilingualText(data.sourceName, 'موسوعة EGYPT 360', 'EGYPT 360 Encyclopedia'),
+            sourceUrl: norm.sourceUrl,
+            license: norm.license,
+            licenseUrl: norm.licenseUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
+            attribution: norm.attribution || 'EGYPT 360 Archive',
+          });
         });
-      });
-      setCustomPhotos(items);
-    } catch (err) {
-      console.error('Error fetching galleries from Firestore:', err);
-    } finally {
-      setLoadingCustom(false);
-    }
-  };
-
-  const handleAddCustomPhoto = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitleAr || !newSrcUrl) {
-      setAdminMsg(isAr ? 'يرجى إدخال العنوان ورابط الصورة على الأقل.' : 'Please enter title and image URL.');
-      return;
-    }
-    try {
-      const id = `custom-${Date.now()}`;
-      const payload = {
-        src: newSrcUrl,
-        title: { ar: newTitleAr, en: newTitleEn || newTitleAr },
-        description: { ar: newDescAr || 'صورة أثرية موثقة', en: newDescEn || 'Verified archaeological photo' },
-        periodOrDate: { ar: 'أرشيف EGYPT 360', en: 'EGYPT 360 Archive' },
-        sourceName: { ar: 'موسوعة EGYPT 360', en: 'EGYPT 360 Encyclopedia' },
-        sourceUrl: newSrcUrl,
-        license: 'CC BY-SA 4.0',
-        attribution: newAttribution || 'EGYPT 360 Community',
-        targetMonument: targetMonumentId,
-        createdAt: serverTimestamp(),
-      };
-      await setDoc(doc(db, 'galleries', id), payload);
-      setAdminMsg(isAr ? 'تمت إضافة الصورة بنجاح وستظهر لجميع الزوار.' : 'Photo added successfully and will display globally.');
-      setNewTitleAr('');
-      setNewTitleEn('');
-      setNewDescAr('');
-      setNewDescEn('');
-      setNewSrcUrl('');
-      setNewAttribution('');
-      fetchCustomGalleries();
-    } catch (err) {
-      console.error('Error adding photo:', err);
-      setAdminMsg(isAr ? 'حدث خطأ أثناء حفظ الصورة.' : 'Error saving photo.');
-    }
-  };
-
-  const handleDeleteCustomPhoto = async (id: string) => {
-    if (!confirm(isAr ? 'هل أنت متأكد من حذف هذه الصورة؟' : 'Are you sure you want to delete this photo?')) return;
-    try {
-      await deleteDoc(doc(db, 'galleries', id));
-      setAdminMsg(isAr ? 'تم حذف الصورة بنجاح.' : 'Photo deleted successfully.');
-      fetchCustomGalleries();
-    } catch (err) {
-      console.error('Error deleting photo:', err);
-    }
-  };
+        if (active) setCustomPhotos(items);
+      } catch (err) {
+        console.error('Error fetching galleries from Firestore:', err);
+      }
+    };
+    fetchCustomGalleries();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openLightbox = (photos: EraPhoto[], index: number) => {
     setCurrentPhotosList(photos);
@@ -156,8 +97,8 @@ export const GalleriesPage: React.FC = () => {
         </h1>
         <p className="text-lg text-[#F5EFE2]/70 max-w-3xl mx-auto">
           {isAr
-            ? 'موسوعة بصرية شاملة تضم أكثر من 15 معلماً أثرياً رئيسياً بأرشيف فوتوغرافي حقيقي، وقاعات المتحف المصري بالتحرير، مع لوحة إدارة متقدمة لحفظ الصور.'
-            : 'A comprehensive visual encyclopedia featuring 15+ major monuments with authentic photography, Tahrir Museum halls, and an advanced image management panel.'}
+            ? 'موسوعة بصرية شاملة تضم أكثر من 15 معلماً أثرياً رئيسياً بأرشيف فوتوغرافي حقيقي، وقاعات المتحف المصري بالتحرير.'
+            : 'A comprehensive visual encyclopedia featuring 15+ major monuments with authentic photography and Tahrir Museum halls.'}
         </p>
 
         {/* Tab Switcher */}
@@ -183,17 +124,6 @@ export const GalleriesPage: React.FC = () => {
           >
             <MapPin className="w-5 h-5" />
             <span>{isAr ? 'موسوعة المعالم الأثرية (15+ معلم)' : 'Monuments Encyclopedia'}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('admin')}
-            className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 ${
-              activeTab === 'admin'
-                ? 'bg-[#D4AF37] text-[#090B0F] shadow-lg shadow-[#D4AF37]/20 font-bold'
-                : 'bg-[#151922] text-[#F5EFE2] border border-[#D4AF37]/20 hover:bg-[#1C212D]'
-            }`}
-          >
-            <Shield className="w-5 h-5" />
-            <span>{isAr ? 'لوحة إدارة الصور (Cloud Admin)' : 'Image Management Admin'}</span>
           </button>
         </div>
       </div>
@@ -225,13 +155,13 @@ export const GalleriesPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
-                <div className="relative rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl group cursor-pointer" onClick={() => openLightbox(TAHRIR_MUSEUM_HALLS.photos, 0)}>
-                  <img
+                <div className="relative h-64 rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl group cursor-pointer" onClick={() => openLightbox(TAHRIR_MUSEUM_HALLS.photos, 0)}>
+                  <SafeImage
                     src={TAHRIR_MUSEUM_HALLS.coverImage}
                     alt="Tahrir Museum"
-                    className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4 pointer-events-none">
                     <span className="text-sm font-medium text-[#F5EFE2] flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-[#D4AF37]" /> {isAr ? 'انقر لعرض الموسوعة البصرية' : 'Click to View Gallery'}
                     </span>
@@ -246,18 +176,18 @@ export const GalleriesPage: React.FC = () => {
               {isAr ? 'مقتنيات وقاعات المتحف المصري بالتحرير' : 'Collections & Halls of Tahrir Museum'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {TAHRIR_MUSEUM_HALLS.photos.map((photo, idx) => (
+              {[...TAHRIR_MUSEUM_HALLS.photos, ...customPhotos].map((photo, idx, list) => (
                 <div
                   key={photo.id}
-                  onClick={() => openLightbox(TAHRIR_MUSEUM_HALLS.photos, idx)}
+                  onClick={() => openLightbox(list, idx)}
                   className="bg-[#151922] border border-[#2A3447] rounded-xl overflow-hidden hover:border-[#D4AF37]/50 transition-all cursor-pointer group flex flex-col shadow-lg hover:shadow-xl"
                 >
                   <div className="relative h-48 overflow-hidden bg-black">
-                    <img
+                    <SafeImage
                       src={photo.src}
+                      fallbackSrc={TAHRIR_MUSEUM_HALLS.coverImage}
                       alt={photo.title[lang]}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
                     />
                     <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2.5 py-1 rounded text-[10px] text-[#D4AF37] border border-[#D4AF37]/30">
                       {photo.license}
@@ -348,11 +278,11 @@ export const GalleriesPage: React.FC = () => {
                         <span>{activeMonument.location[lang]}</span>
                       </div>
                     </div>
-                    <div className="relative rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl">
-                      <img
+                    <div className="relative h-64 rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl">
+                      <SafeImage
                         src={activeMonument.coverImage}
                         alt={activeMonument.title[lang]}
-                        className="w-full h-64 object-cover"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   </div>
@@ -370,11 +300,11 @@ export const GalleriesPage: React.FC = () => {
                       className="bg-[#151922] border border-[#2A3447] rounded-xl overflow-hidden hover:border-[#D4AF37]/50 transition-all cursor-pointer group flex flex-col shadow-lg"
                     >
                       <div className="relative h-48 overflow-hidden bg-black">
-                        <img
+                        <SafeImage
                           src={photo.src}
+                          fallbackSrc={activeMonument.coverImage}
                           alt={photo.title[lang]}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
                         />
                         <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-sm px-2.5 py-1 rounded text-[10px] text-[#D4AF37]">
                           {photo.license}
@@ -407,11 +337,10 @@ export const GalleriesPage: React.FC = () => {
                     className="bg-[#151922] border border-[#2A3447] rounded-2xl overflow-hidden hover:border-[#D4AF37]/60 transition-all cursor-pointer group flex flex-col shadow-xl hover:shadow-2xl"
                   >
                     <div className="relative h-56 overflow-hidden bg-black">
-                      <img
+                      <SafeImage
                         src={monument.coverImage}
                         alt={monument.title[lang]}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent opacity-80" />
                       <span className="absolute top-3 right-3 bg-black/70 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-[#D4AF37] border border-[#D4AF37]/30">
@@ -443,167 +372,6 @@ export const GalleriesPage: React.FC = () => {
           </div>
         )}
 
-        {/* TAB 3: ADMIN PANEL (FIREBASE PERSISTENCE) */}
-        {activeTab === 'admin' && (
-          <div className="space-y-8 max-w-4xl mx-auto">
-            <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-6 md:p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <Shield className="w-8 h-8 text-[#D4AF37]" />
-                <div>
-                  <h2 className="text-2xl font-bold text-[#F5EFE2]">
-                    {isAr ? 'لوحة إدارة ومشاركة الصور الأثرية (Cloud Admin)' : 'Image Management Admin Panel'}
-                  </h2>
-                  <p className="text-sm text-[#F5EFE2]/70">
-                    {isAr
-                      ? 'أضف صوراً جديدة للمعالم الأثرية أو المتحف، وستحفظ مباشرة في قاعدة بيانات سحابية (Firestore) لتظهر لجميع الزوار.'
-                      : 'Add new monument or museum photos persistently stored in cloud Firestore for all global visitors.'}
-                  </p>
-                </div>
-              </div>
-
-              {adminMsg && (
-                <div className="p-4 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/40 text-[#D4AF37] text-sm mb-6 flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                  <span>{adminMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleAddCustomPhoto} className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                      {isAr ? 'عنوان الصورة بالعربية *' : 'Photo Title (Arabic) *'}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={newTitleAr}
-                      onChange={(e) => setNewTitleAr(e.target.value)}
-                      placeholder="مثال: تفاصيل نقش تمثال الملك رمسيس"
-                      className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                      {isAr ? 'عنوان الصورة بالإنجليزية' : 'Photo Title (English)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={newTitleEn}
-                      onChange={(e) => setNewTitleEn(e.target.value)}
-                      placeholder="e.g. Relief details of Ramesses"
-                      className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                    {isAr ? 'رابط الصورة المباشر (URL) *' : 'Direct Image URL *'}
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={newSrcUrl}
-                    onChange={(e) => setNewSrcUrl(e.target.value)}
-                    placeholder="https://upload.wikimedia.org/..."
-                    className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                      {isAr ? 'اختر المعلم المستهدف' : 'Target Monument'}
-                    </label>
-                    <select
-                      value={targetMonumentId}
-                      onChange={(e) => setTargetMonumentId(e.target.value)}
-                      className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                    >
-                      <option value="egyptian-museum-tahrir">المتحف المصري بالتحرير</option>
-                      {MONUMENTS_ENCYCLOPEDIA.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.title.ar}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                      {isAr ? 'المصدر أو اسم المصور' : 'Attribution / Photographer'}
-                    </label>
-                    <input
-                      type="text"
-                      value={newAttribution}
-                      onChange={(e) => setNewAttribution(e.target.value)}
-                      placeholder="By Museum Archive / Wikimedia"
-                      className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                    {isAr ? 'وصف تفصيلي للأثر' : 'Detailed Description'}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={newDescAr}
-                    onChange={(e) => setNewDescAr(e.target.value)}
-                    placeholder={isAr ? 'اكتب نبذة تاريخية موثقة عن هذه الصورة...' : 'Write verified historical notes...'}
-                    className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3 rounded-xl bg-[#D4AF37] text-[#090B0F] font-bold shadow-lg shadow-[#D4AF37]/20 hover:bg-[#C5A028] transition-all flex items-center justify-center gap-2"
-                >
-                  <Plus className="w-5 h-5" />
-                  <span>{isAr ? 'حفظ ونشر الصورة سحابياً' : 'Publish & Save Photo to Cloud'}</span>
-                </button>
-              </form>
-            </div>
-
-            {/* Custom Published Photos List */}
-            <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-6 md:p-8">
-              <h3 className="text-xl font-bold text-[#F5EFE2] mb-4 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-[#D4AF37]" />
-                {isAr ? 'الصور المضافة سحابياً بواسطة المجتمع والمشرفين' : 'Community & Admin Cloud Photos'} ({customPhotos.length})
-              </h3>
-              {loadingCustom ? (
-                <p className="text-sm text-[#F5EFE2]/60">{isAr ? 'جاري تحميل الصور...' : 'Loading photos...'}</p>
-              ) : customPhotos.length === 0 ? (
-                <p className="text-sm text-[#F5EFE2]/60">
-                  {isAr ? 'لا توجد صور مضافة سحابياً حتى الآن. استخدم النموذج أعلاه للإضافة.' : 'No cloud photos added yet. Use the form above.'}
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {customPhotos.map((photo) => (
-                    <div key={photo.id} className="bg-[#1A202C] border border-[#2A3447] rounded-xl p-4 flex items-center gap-4">
-                      <img src={photo.src} alt={photo.title[lang]} className="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-[#F5EFE2] text-sm truncate">{photo.title[lang]}</h4>
-                        <p className="text-xs text-[#F5EFE2]/60 truncate mt-1">{photo.attribution}</p>
-                        <span className="inline-block mt-2 px-2 py-0.5 rounded bg-[#D4AF37]/10 text-[#D4AF37] text-[10px]">
-                          {photo.license}
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => handleDeleteCustomPhoto(photo.id)}
-                        className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                        title={isAr ? 'حذف الصورة' : 'Delete photo'}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Lightbox Modal */}

@@ -14,6 +14,33 @@ import type { Lang, PageId, UserProgressState } from '../types';
 const STORAGE_PROGRESS_KEY = 'egypt360_progress_v1';
 const STORAGE_LANG_KEY = 'egypt360_lang_v1';
 
+const VALID_PAGES: readonly PageId[] = [
+  'home',
+  'academy',
+  'hieroglyphs',
+  'timeline',
+  'kings',
+  'museum',
+  'map',
+  'historian',
+  'quest',
+  'discover',
+  'galleries',
+  'images-library',
+];
+
+function readPageFromHash(): PageId {
+  try {
+    const hash = window.location.hash.replace(/^#\/?/, '').trim();
+    if (VALID_PAGES.includes(hash as PageId)) {
+      return hash as PageId;
+    }
+  } catch {
+    // ignore hash access errors
+  }
+  return 'home';
+}
+
 const DEFAULT_PROGRESS: UserProgressState = {
   displayName: 'زائر EGYPT 360',
   xp: 0,
@@ -80,7 +107,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [currentPage, setCurrentPage] = useState<PageId>(() => readPageFromHash());
   const [selectedEraId, setSelectedEraId] = useState<string>('old-kingdom');
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -132,11 +159,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setLangState((prev) => (prev === 'ar' ? 'en' : 'ar'));
   }, []);
 
+  useEffect(() => {
+    const syncFromUrl = () => {
+      setCurrentPage(readPageFromHash());
+    };
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, []);
+
   const navigate = useCallback(
     (page: PageId, opts?: { eraId?: string; siteId?: string }) => {
       if (opts?.eraId) setSelectedEraId(opts.eraId);
       if (opts?.siteId !== undefined) setSelectedSiteId(opts.siteId);
       setCurrentPage(page);
+      try {
+        const nextHash = page === 'home' ? '' : `#${page}`;
+        if (window.location.hash !== nextHash) {
+          window.history.pushState(null, '', nextHash || window.location.pathname + window.location.search);
+        }
+      } catch {
+        // ignore history API errors in restricted iframes
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [],

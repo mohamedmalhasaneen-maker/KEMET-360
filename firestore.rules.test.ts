@@ -27,3 +27,8 @@ test('firestore.rules enforces email_verified, request.time, and affectedKeys gu
   assert.match(rules, /affectedKeys\(\)\.hasOnly/);
   assert.match(rules, /isValidId\(/);
 });
+
+test('firestore.rules forbids public or client writes to museumTours and galleries', () => {
+  assert.match(rules, /match \/museumTours\/\{tourId\}[\s\S]*allow create, update, delete: if false;/);
+  assert.match(rules, /match \/galleries\/\{galleryId\}[\s\S]*allow create, update, delete: if false;/);
+});

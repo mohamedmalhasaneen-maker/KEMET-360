@@ -1,96 +1,60 @@
 import 'dotenv/config';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, Type } from '@google/genai';
 import {
   sanitizeText,
   validateHistorianRequest,
   type AppLang,
-  type HistorianMode,
 } from './src/utils/historianValidation.ts';
+import {
+  formatReadableAiError,
+  getAiClient,
+  runHistorianChat,
+  runHistorianChatStream,
+  runHistorianQuiz,
+} from './src/server/historianService.ts';
+import { validateHieroglyphAssistRequest } from './src/utils/hieroglyphValidation.ts';
+import { runHieroglyphAssist } from './src/server/hieroglyphService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = 3000;
-
-function getAiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    return null;
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
-
-function buildSystemInstruction(mode: HistorianMode, lang: AppLang): string {
-  const languageDirective =
-    lang === 'ar'
-      ? 'أجب باللغة العربية الفصحى الواضحة والدقيقة (مع ذكر المصطلحات الأجنبية أو الهيروغليفية عند الفائدة).'
-      : 'Respond in clear, precise English (including Arabic or ancient Egyptian transliterations where helpful).';
-
-  const depthDirective =
-    mode === 'academic'
-      ? 'Style: Academic & curatorial depth. Include approximate dynasties/dates (using scholarly consensus ranges), architectural/material context, and cite authoritative Egyptological works (e.g., Ian Shaw, Toby Wilkinson, Barry Kemp, UNESCO, Ministry of Tourism and Antiquities).'
-      : 'Style: Accessible, engaging, and educational for students and young learners. Keep explanations structured, vivid, and easy to understand while preserving strict historical accuracy.';
-
-  return [
-    'You are AI HISTORIAN (المؤرخ الذكي) on the EGYPT 360 digital museum platform.',
-    languageDirective,
-    depthDirective,
-    'STRICT HISTORICAL INTEGRITY RULES:',
-    '1. Never invent dates, rulers, inscriptions, museum accession numbers, or historical facts.',
-    '2. Explicitly separate established HISTORICAL FACTS (حقائق تاريخية موثقة) from SCHOLARLY THEORIES OR DEBATES (نظريات وآراء علمية مختلف عليها) when discussing disputed topics (such as pyramid construction techniques, exact dates, or Amarna succession).',
-    '3. When analyzing an uploaded image: describe only the visible elements first, offer plausible identifications clearly labeled as possibilities (احتمالات), explain any visible hieroglyphic or iconographic symbols, and explicitly warn the user whenever exact identification cannot be confirmed from the image alone. Never present a guess as a confirmed fact.',
-    '4. Always end with a short "Sources & References / المصادر والمراجع" section naming real academic or institutional references.',
-  ].join('\n');
-}
-
-async function generateWithFallback(
-  ai: GoogleGenAI,
-  params: Parameters<GoogleGenAI['models']['generateContent']>[0],
-) {
-  try {
-    return await ai.models.generateContent(params);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes('503') || msg.includes('UNAVAILABLE') || msg.includes('high demand')) {
-      return await ai.models.generateContent({
-        ...params,
-        model: 'gemini-3.1-flash-lite',
-      });
-    }
-    throw err;
-  }
-}
-
-function formatReadableAiError(err: unknown, lang: AppLang): string {
-  const raw = err instanceof Error ? err.message : String(err);
-  if (raw.includes('503') || raw.includes('UNAVAILABLE') || raw.includes('high demand')) {
-    return lang === 'ar'
-      ? 'خادم الذكاء الاصطناعي يشهد ضغطًا مؤقتًا الآن. يرجى المحاولة مرة أخرى بعد لحظات.'
-      : 'The AI research service is experiencing temporary high demand. Please retry in a moment.';
-  }
-  return lang === 'ar'
-    ? 'تعذر إتمام الطلب حاليًا. يرجى المحاولة مرة أخرى.'
-    : 'Unable to complete the historical query right now. Please try again.';
-}
+const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '6mb' }));
+  app.set('trust proxy', 1);
+
+  app.use('/api', express.json({ limit: '6mb' }));
+
+  // Ensure JSON parse / payload-too-large errors on /api/* always return JSON, never HTML
+  app.use('/api', (err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === 'object') {
+      const status = (err as { status?: number }).status;
+      if (status === 413) {
+        res.status(413).json({
+          error: 'حجم البيانات أو الصورة المرفقة يتجاوز الحد المسموح.',
+        });
+        return;
+      }
+      if (err instanceof SyntaxError || status === 400) {
+        res.status(400).json({
+          error: 'تنسيق الطلب غير صالح (JSON غير صحيح).',
+        });
+        return;
+      }
+    }
+    next(err);
+  });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      geminiConfigured: Boolean(getAiClient()),
+    });
   });
 
   app.post('/api/historian/chat', async (req, res) => {
@@ -111,64 +75,58 @@ async function startServer() {
       return;
     }
 
-    const { prompt, mode, lang, history, image } = validation.value;
+    const input = validation.value;
 
-    try {
-      const contents: Array<{
-        role: 'user' | 'model';
-        parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>;
-      }> = [];
+    // Streaming SSE branch
+    if (input.stream) {
+      res.status(200);
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      res.flushHeaders?.();
 
-      if (history && history.length > 0) {
-        for (const msg of history) {
-          contents.push({
-            role: msg.role,
-            parts: [{ text: msg.text }],
-          });
+      const writeEvent = (payload: Record<string, unknown>) => {
+        if (!res.writableEnded) {
+          res.write(`data: ${JSON.stringify(payload)}\n\n`);
         }
-      }
+      };
 
-      const currentParts: Array<{
-        text?: string;
-        inlineData?: { mimeType: string; data: string };
-      }> = [];
-      if (image) {
-        currentParts.push({
-          inlineData: {
-            mimeType: image.mimeType,
-            data: image.data,
-          },
+      try {
+        const result = await runHistorianChatStream(
+          ai,
+          input,
+          (text) => writeEvent({ type: 'chunk', text }),
+          25_000,
+        );
+        writeEvent({
+          type: 'done',
+          answer: result.answer,
+          mode: result.mode,
+          lang: result.lang,
         });
+        res.end();
+      } catch (err) {
+        console.error('[Server] AI Historian stream error:', err);
+        const readable = formatReadableAiError(err, input.lang);
+        writeEvent({ type: 'error', error: readable.message, status: readable.status });
+        res.end();
       }
-      currentParts.push({ text: prompt });
-      contents.push({ role: 'user', parts: currentParts });
+      return;
+    }
 
-      const response = await generateWithFallback(ai, {
-        model: 'gemini-4-hydrogen',
-        contents,
-        config: {
-          systemInstruction: buildSystemInstruction(mode, lang),
-        },
+    // Standard JSON branch
+    try {
+      const result = await runHistorianChat(ai, input, 25_000);
+      res.json({
+        answer: result.answer,
+        mode: result.mode,
+        lang: result.lang,
       });
-
-      const answer = response.text?.trim();
-      if (!answer) {
-        res.status(502).json({
-          error:
-            lang === 'ar'
-              ? 'لم يتم استلام إجابة من النموذج.'
-              : 'No response was returned from the model.',
-        });
-        return;
-      }
-
-      res.json({ answer, mode, lang });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Upstream AI error';
-      console.error('AI Historian error:', message);
-      res.status(502).json({
-        error: formatReadableAiError(err, lang),
-      });
+      console.error('[Server] AI Historian chat error:', err);
+      const readable = formatReadableAiError(err, input.lang);
+      res.status(readable.status).json({ error: readable.message });
     }
   });
 
@@ -199,52 +157,57 @@ async function startServer() {
     }
 
     try {
-      const prompt =
-        lang === 'ar'
-          ? `أنشئ اختبارًا تعليميًا من 4 أسئلة اختيار من متعدد موثقة تاريخيًا حول: "${topic}". يجب أن تكون كل الإجابات والتواريخ دقيقة ومستندة للمصادر التاريخية المعروفة.`
-          : `Create a 4-question historically verified multiple-choice quiz about: "${topic}". All dates, rulers, and explanations must strictly reflect mainstream historical scholarship.`;
-
-      const response = await generateWithFallback(ai, {
-        model: 'gemini-4-hydrogen',
-        contents: prompt,
-        config: {
-          systemInstruction:
-            'Generate strictly factual Egyptian history multiple-choice questions. Never fabricate dates or rulers.',
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              title: { type: Type.STRING },
-              questions: {
-                type: Type.ARRAY,
-                items: {
-                  type: Type.OBJECT,
-                  properties: {
-                    question: { type: Type.STRING },
-                    options: {
-                      type: Type.ARRAY,
-                      items: { type: Type.STRING },
-                    },
-                    correctIndex: { type: Type.INTEGER },
-                    explanation: { type: Type.STRING },
-                    source: { type: Type.STRING },
-                  },
-                  required: ['question', 'options', 'correctIndex', 'explanation', 'source'],
-                },
-              },
-            },
-            required: ['title', 'questions'],
-          },
-        },
-      });
-
-      const rawJson = (response.text ?? '{}').trim();
-      const parsed = JSON.parse(rawJson);
+      const parsed = await runHistorianQuiz(ai, topic, lang, 25_000);
       res.json(parsed);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Quiz generation failed';
-      console.error('AI Historian quiz error:', message);
-      res.status(502).json({ error: formatReadableAiError(err, lang) });
+      console.error('[Server] AI Historian quiz error:', err);
+      const readable = formatReadableAiError(err, lang);
+      res.status(readable.status).json({ error: readable.message });
+    }
+  });
+
+  app.post('/api/hieroglyphs/assist', async (req, res) => {
+    const validation = validateHieroglyphAssistRequest(req.body);
+    if (!validation.ok || !validation.value) {
+      res.status(400).json({ error: validation.error ?? 'Invalid input.' });
+      return;
+    }
+
+    const ai = getAiClient();
+    if (!ai) {
+      res.status(503).json({
+        error:
+          validation.value.lang === 'ar'
+            ? 'خدمة مساعد الهيروغليفية غير مهيأة بمفتاح API على الخادم حاليًا.'
+            : 'Hieroglyph AI Assistant is unavailable without a configured server API key.',
+      });
+      return;
+    }
+
+    try {
+      const result = await runHieroglyphAssist(ai, validation.value, 25_000);
+      res.json({
+        answer: result.answer,
+        lang: result.lang,
+        mode: result.mode,
+      });
+    } catch (err) {
+      console.error('[Server] Hieroglyph Assistant error:', err);
+      const readable = formatReadableAiError(err, validation.value.lang);
+      res.status(readable.status).json({ error: readable.message });
+    }
+  });
+
+  // Catch any unknown /api/* route with JSON 404 before Vite or static SPA fallback
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Final Express error handler for /api/* guaranteeing JSON responses
+  app.use('/api', (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('[Server] Unhandled /api error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Internal server error.' });
     }
   });
 

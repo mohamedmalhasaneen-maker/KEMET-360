@@ -78,7 +78,7 @@ define(['./workbox-43e44e5a'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "index.html",
-    "revision": "0.vd1pn8s3ce8"
+    "revision": "0.7p7lnk0trq"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -86,10 +86,10 @@ define(['./workbox-43e44e5a'], (function (workbox) { 'use strict';
     denylist: [/^\/api\//]
   }));
   workbox.registerRoute(/^\/api\//, new workbox.NetworkOnly(), 'GET');
-  workbox.registerRoute(/^\/(?:era-photos|site-photos)\/.*/i, new workbox.CacheFirst({
+  workbox.registerRoute(/^\/(?:era-photos|site-photos|museum-photos)\/.*/i, new workbox.CacheFirst({
     "cacheName": "egypt360-era-photos",
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 150,
+      maxEntries: 250,
       maxAgeSeconds: 7776000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]

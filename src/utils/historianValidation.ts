@@ -7,7 +7,7 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/webp',
 ] as const;
 
-export const MAX_PROMPT_LENGTH = 1000;
+export const MAX_PROMPT_LENGTH = 4000;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export interface HistorianImagePayload {
@@ -19,6 +19,7 @@ export interface HistorianChatInput {
   prompt: string;
   mode: HistorianMode;
   lang: AppLang;
+  stream?: boolean;
   history?: Array<{ role: 'user' | 'model'; text: string }>;
   image?: HistorianImagePayload | null;
 }
@@ -86,6 +87,7 @@ export function validateHistorianRequest(
   const rawPrompt = typeof obj.prompt === 'string' ? sanitizeText(obj.prompt) : '';
   const mode: HistorianMode = obj.mode === 'academic' ? 'academic' : 'simple';
   const lang: AppLang = obj.lang === 'en' ? 'en' : 'ar';
+  const stream = obj.stream === true;
 
   const imgResult = validateImagePayload(
     obj.image as HistorianImagePayload | null | undefined,
@@ -109,9 +111,10 @@ export function validateHistorianRequest(
     };
   }
 
+  // Keep only the last 4 turns with bounded length for fast low-latency context
   const safeHistory: Array<{ role: 'user' | 'model'; text: string }> = [];
   if (Array.isArray(obj.history)) {
-    for (const item of obj.history.slice(-8)) {
+    for (const item of obj.history.slice(-4)) {
       if (
         item &&
         typeof item === 'object' &&
@@ -119,7 +122,7 @@ export function validateHistorianRequest(
           (item as { role?: unknown }).role === 'model') &&
         typeof (item as { text?: unknown }).text === 'string'
       ) {
-        const clean = sanitizeText((item as { text: string }).text).slice(0, 1500);
+        const clean = sanitizeText((item as { text: string }).text).slice(0, 800);
         if (clean) {
           safeHistory.push({
             role: (item as { role: 'user' | 'model' }).role,
@@ -136,6 +139,7 @@ export function validateHistorianRequest(
       prompt: rawPrompt || (lang === 'ar' ? 'حلل هذه الصورة الأثرية.' : 'Analyze this artifact or monument image.'),
       mode,
       lang,
+      stream,
       history: safeHistory,
       image: imgResult.value ?? null,
     },

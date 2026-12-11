@@ -3,6 +3,7 @@ export type Lang = 'ar' | 'en';
 export type PageId =
   | 'home'
   | 'academy'
+  | 'hieroglyphs'
   | 'timeline'
   | 'kings'
   | 'museum'
@@ -11,8 +12,7 @@ export type PageId =
   | 'quest'
   | 'discover'
   | 'galleries'
-  | 'images-library'
-  | 'about';
+  | 'images-library';
 
 export interface BilingualText {
   ar: string;
@@ -112,6 +112,21 @@ export type ProceduralModelType =
   | 'rosetta-stele'
   | 'lotus-column';
 
+export interface UnifiedMediaAsset {
+  imageUrl: string;
+  thumbnailUrl: string;
+  fallbackUrl?: string;
+  title: BilingualText;
+  description: BilingualText;
+  sourceUrl: string;
+  license: string;
+  licenseUrl?: string;
+  attribution?: string;
+  museum?: BilingualText;
+  hall?: BilingualText;
+  artifactId?: string;
+}
+
 export interface MuseumArtifact {
   id: string;
   hallId: MuseumHallId;
@@ -125,6 +140,8 @@ export interface MuseumArtifact {
   representationType: '3d-reconstruction' | '2d-plate';
   modelType?: ProceduralModelType;
   image?: string;
+  media?: UnifiedMediaAsset;
+  galleryImages?: UnifiedMediaAsset[];
 }
 
 export type SiteCategory =

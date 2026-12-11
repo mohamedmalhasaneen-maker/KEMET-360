@@ -2,10 +2,9 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState } from 'react';
+import React from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { IntroSplash } from './components/IntroSplash';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -20,17 +19,10 @@ import { QuestPage } from './pages/QuestPage';
 import { DiscoverPage } from './pages/DiscoverPage';
 import { GalleriesPage } from './pages/GalleriesPage';
 import { ImagesLibraryPage } from './pages/ImagesLibraryPage';
-import { AboutPage } from './pages/AboutPage';
-
-function shouldSkipSplashInitially(): boolean {
-  if (typeof window === 'undefined') return true;
-  const params = new URLSearchParams(window.location.search);
-  return params.get('autostart') === '1' || params.get('skipIntro') === '1';
-}
+import { HieroglyphsAcademyPage } from './pages/HieroglyphsAcademyPage';
 
 const AppShell: React.FC = () => {
-  const { currentPage, lang } = useApp();
-  const [showSplash, setShowSplash] = useState<boolean>(() => !shouldSkipSplashInitially());
+  const { currentPage } = useApp();
 
   const renderPage = () => {
     switch (currentPage) {
@@ -38,6 +30,8 @@ const AppShell: React.FC = () => {
         return <HomePage />;
       case 'academy':
         return <AcademyPage />;
+      case 'hieroglyphs':
+        return <HieroglyphsAcademyPage />;
       case 'timeline':
         return <TimelinePage />;
       case 'kings':
@@ -56,8 +50,6 @@ const AppShell: React.FC = () => {
         return <GalleriesPage />;
       case 'images-library':
         return <ImagesLibraryPage />;
-      case 'about':
-        return <AboutPage />;
       default:
         return <HomePage />;
     }
@@ -65,9 +57,6 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#090B0F] text-[#F5EFE2] selection:bg-[#D4AF37]/30 selection:text-[#F5EFE2]">
-      {showSplash && (
-        <IntroSplash lang={lang} onComplete={() => setShowSplash(false)} />
-      )}
       <Header />
       <main className="flex-1">{renderPage()}</main>
       <Footer />

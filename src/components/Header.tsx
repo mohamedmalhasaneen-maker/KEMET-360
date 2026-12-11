@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Globe, LogIn, LogOut, Menu, X } from 'lucide-react';
+import { ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ALL_NAV, PRIMARY_NAV, SECONDARY_NAV, UI_COPY } from '../i18n/translations';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -10,10 +10,6 @@ export const Header: React.FC = () => {
     toggleLang,
     currentPage,
     navigate,
-    user,
-    loginWithGoogle,
-    logout,
-    progress,
   } = useApp();
 
   const [moreOpen, setMoreOpen] = useState(false);
@@ -121,7 +117,7 @@ export const Header: React.FC = () => {
           </div>
         </nav>
 
-        {/* Zone 3: Language & Account Action */}
+        {/* Zone 3: Language & App Install */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="hidden sm:block">
             <PWAInstallButton />
@@ -136,29 +132,6 @@ export const Header: React.FC = () => {
             <Globe className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
           </button>
-
-          {user ? (
-            <button
-              type="button"
-              onClick={logout}
-              title={user.displayName || progress.displayName}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-3.5 py-1.5 text-xs font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <span className="max-w-[110px] truncate">
-                {user.displayName?.split(' ')[0] || progress.displayName}
-              </span>
-              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={loginWithGoogle}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#D4AF37] px-3.5 py-1.5 text-xs font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{UI_COPY.signIn[lang]}</span>
-            </button>
-          )}
 
           <button
             type="button"
@@ -199,25 +172,6 @@ export const Header: React.FC = () => {
           </div>
           <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
             <PWAInstallButton />
-            {user ? (
-              <button
-                type="button"
-                onClick={logout}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#090B0F]"
-              >
-                <span>{UI_COPY.signOut[lang]}</span>
-                <LogOut className="w-3.5 h-3.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={loginWithGoogle}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-4 py-2 text-xs font-bold text-[#090B0F]"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>{UI_COPY.signIn[lang]}</span>
-              </button>
-            )}
           </div>
         </div>
       )}

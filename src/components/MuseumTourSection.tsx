@@ -4,6 +4,7 @@ import { TAHRIR_TOUR_HALLS, TahrirHall, MuseumTourArtifact } from '../data/tahri
 import { EraPhotoLightbox } from './EraPhotoLightbox';
 import { SafeImage } from './SafeImage';
 import type { EraPhoto } from '../types';
+import { normalizeBilingualText, normalizeImageRecord, resolveSafeImageUrl } from '../utils/imageRegistry';
 import {
   Sparkles,
   ChevronRight,
@@ -11,30 +12,23 @@ import {
   Compass,
   MapPin,
   ImageIcon,
-  Shield,
-  Plus,
-  Trash2,
-  Info,
-  CheckCircle,
-  RotateCcw,
-  BookOpen,
   X,
 } from 'lucide-react';
 import { db } from '../firebase/config';
-import { collection, getDocs, doc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 
 export const MuseumTourSection: React.FC = () => {
   const { lang } = useApp();
   const isAr = lang === 'ar';
 
-  const [halls, setHalls] = useState<TahrirHall[]>(TAHRIR_TOUR_HALLS);
+  const [halls] = useState<TahrirHall[]>(TAHRIR_TOUR_HALLS);
   const [activeHallId, setActiveHallId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('kemet_last_tour_hall') || null;
     }
     return null;
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'tour' | 'admin'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'tour'>('overview');
 
   // Lightbox state
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -44,16 +38,8 @@ export const MuseumTourSection: React.FC = () => {
   // Selected Artifact Modal
   const [selectedArtifact, setSelectedArtifact] = useState<MuseumTourArtifact | null>(null);
 
-  // Firestore custom halls
+  // Firestore custom halls (read-only public loading with field normalization)
   const [customHalls, setCustomHalls] = useState<TahrirHall[]>([]);
-  const [loadingCloud, setLoadingCloud] = useState(false);
-
-  // Admin form state
-  const [newHallNameAr, setNewHallNameAr] = useState('');
-  const [newHallNameEn, setNewHallNameEn] = useState('');
-  const [newHallCover, setNewHallCover] = useState('');
-  const [newHallDescAr, setNewHallDescAr] = useState('');
-  const [adminMsg, setAdminMsg] = useState('');
 
   useEffect(() => {
     fetchCloudHalls();
@@ -61,21 +47,67 @@ export const MuseumTourSection: React.FC = () => {
 
   const fetchCloudHalls = async () => {
     try {
-      setLoadingCloud(true);
       const snap = await getDocs(collection(db, 'museumTours'));
       const fetched: TahrirHall[] = [];
       snap.forEach((d) => {
-        const data = d.data();
+        const data = d.data() as Record<string, unknown>;
+        const normalizedCover = normalizeImageRecord(data, {
+          fallbackUrl: '/site-photos/egyptian-museum-tahrir.jpg',
+        });
+
+        const rawPhotos = Array.isArray(data.photos) ? (data.photos as Record<string, unknown>[]) : [];
+        const normalizedPhotos: EraPhoto[] = rawPhotos
+          .map((p, idx) => {
+            const norm = normalizeImageRecord(p, {
+              fallbackUrl: normalizedCover.imageUrl || '/site-photos/egyptian-museum-tahrir.jpg',
+            });
+            return {
+              id: typeof p.id === 'string' ? p.id : `${d.id}-p-${idx}`,
+              src: norm.imageUrl,
+              title: norm.title,
+              description: norm.description,
+              periodOrDate: normalizeBilingualText(p.periodOrDate, 'مصر القديمة', 'Ancient Egypt'),
+              sourceName: normalizeBilingualText(p.sourceName, 'أرشيف المتحف المصري', 'Egyptian Museum Archive'),
+              sourceUrl: norm.sourceUrl,
+              license: norm.license,
+              licenseUrl: norm.licenseUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
+              attribution: norm.attribution || 'Egyptian Museum Archive',
+              isCover: Boolean(p.isCover),
+            };
+          })
+          .filter((p) => Boolean(p.src));
+
+        const rawArtifacts = Array.isArray(data.artifacts)
+          ? (data.artifacts as Record<string, unknown>[])
+          : [];
+        const normalizedArtifacts: MuseumTourArtifact[] = rawArtifacts.map((a, idx) => {
+          const norm = normalizeImageRecord(a, {
+            fallbackUrl: normalizedCover.imageUrl || '/site-photos/egyptian-museum-tahrir.jpg',
+          });
+          return {
+            id: typeof a.id === 'string' ? a.id : `${d.id}-a-${idx}`,
+            name: norm.title,
+            approxDate: normalizeBilingualText(a.approxDate, 'مصر القديمة', 'Ancient Egypt'),
+            material: normalizeBilingualText(a.material, 'حجر / معدن أثري', 'Archaeological Material'),
+            discoveryLocation: normalizeBilingualText(a.discoveryLocation, 'مصر', 'Egypt'),
+            significance: norm.description,
+            image: norm.imageUrl,
+            attribution: norm.attribution || 'Egyptian Museum Archive',
+            sourceUrl: norm.sourceUrl,
+            license: norm.license,
+          };
+        });
+
         fetched.push({
           id: d.id,
-          number: data.number || 99,
-          name: data.name || { ar: 'قاعة جديدة', en: 'New Hall' },
-          subtitle: data.subtitle || { ar: 'قاعة مضافة سحابياً', en: 'Cloud Hall' },
-          era: data.era || { ar: 'عصور متعددة', en: 'Various Eras' },
-          coverImage: data.coverImage || 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Egyptian_Museum_Cairo_2015.jpg/1280px-Egyptian_Museum_Cairo_2015.jpg',
-          description: data.description || { ar: 'وصف القاعة', en: 'Hall description' },
-          photos: data.photos || [],
-          artifacts: data.artifacts || [],
+          number: typeof data.number === 'number' ? data.number : 99,
+          name: normalizeBilingualText(data.name, 'قاعة متحفية', 'Museum Hall'),
+          subtitle: normalizeBilingualText(data.subtitle, 'قاعة بالمتحف المصري', 'Egyptian Museum Hall'),
+          era: normalizeBilingualText(data.era, 'عصور متعددة', 'Various Eras'),
+          coverImage: normalizedCover.imageUrl || '/site-photos/egyptian-museum-tahrir.jpg',
+          description: normalizeBilingualText(data.description, 'وصف القاعة', 'Hall description'),
+          photos: normalizedPhotos,
+          artifacts: normalizedArtifacts,
         });
       });
       if (fetched.length > 0) {
@@ -83,14 +115,15 @@ export const MuseumTourSection: React.FC = () => {
       }
     } catch (err) {
       console.error('Error fetching museum tours:', err);
-    } finally {
-      setLoadingCloud(false);
     }
   };
 
   const allHalls = [...halls, ...customHalls];
 
-  const currentHallIndex = allHalls.findIndex((h) => h.id === activeHallId);
+  const currentHallIndex = Math.max(
+    0,
+    allHalls.findIndex((h) => h.id === activeHallId),
+  );
   const currentHall = allHalls[currentHallIndex] || allHalls[0];
 
   const handleSelectHall = (id: string) => {
@@ -113,63 +146,6 @@ export const MuseumTourSection: React.FC = () => {
     }
   };
 
-  const handleAddCloudHall = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newHallNameAr || !newHallCover) {
-      setAdminMsg(isAr ? 'يرجى إدخال اسم القاعة ورابط الصورة.' : 'Please enter hall name and cover URL.');
-      return;
-    }
-    try {
-      const id = `hall-${Date.now()}`;
-      const payload = {
-        number: allHalls.length + 1,
-        name: { ar: newHallNameAr, en: newHallNameEn || newHallNameAr },
-        subtitle: { ar: 'قاعة إضافية بالمتحف', en: 'Additional Museum Hall' },
-        era: { ar: 'الحضارة المصرية القديمة', en: 'Ancient Egyptian Civilization' },
-        coverImage: newHallCover,
-        description: { ar: newHallDescAr || 'قاعة أثرية موثقة.', en: 'Verified archaeological hall.' },
-        photos: [
-          {
-            id: `p-${id}-1`,
-            src: newHallCover,
-            title: { ar: newHallNameAr, en: newHallNameEn || newHallNameAr },
-            description: { ar: newHallDescAr || 'صورة القاعة', en: 'Hall photo' },
-            periodOrDate: { ar: 'مصر القديمة', en: 'Ancient Egypt' },
-            sourceName: { ar: 'موسوعة EGYPT 360', en: 'EGYPT 360' },
-            sourceUrl: newHallCover,
-            license: 'CC BY-SA 4.0',
-            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-            attribution: 'EGYPT 360 Curator',
-            isCover: true,
-          },
-        ],
-        artifacts: [],
-        createdAt: serverTimestamp(),
-      };
-      await setDoc(doc(db, 'museumTours', id), payload);
-      setAdminMsg(isAr ? 'تمت إضافة القاعة بنجاح سحابياً.' : 'Hall added successfully to cloud.');
-      setNewHallNameAr('');
-      setNewHallNameEn('');
-      setNewHallCover('');
-      setNewHallDescAr('');
-      fetchCloudHalls();
-    } catch (err) {
-      console.error('Error adding hall:', err);
-      setAdminMsg(isAr ? 'حدث خطأ أثناء الحفظ.' : 'Error saving hall.');
-    }
-  };
-
-  const handleDeleteCloudHall = async (id: string) => {
-    if (!confirm(isAr ? 'هل أنت متأكد من حذف هذه القاعة؟' : 'Are you sure you want to delete this hall?')) return;
-    try {
-      await deleteDoc(doc(db, 'museumTours', id));
-      setAdminMsg(isAr ? 'تم حذف القاعة بنجاح.' : 'Hall deleted successfully.');
-      fetchCloudHalls();
-    } catch (err) {
-      console.error('Error deleting hall:', err);
-    }
-  };
-
   const progressPercentage = Math.round(((currentHallIndex + 1) / allHalls.length) * 100);
 
   return (
@@ -183,15 +159,16 @@ export const MuseumTourSection: React.FC = () => {
           </h2>
           <p className="text-sm text-[#F5EFE2]/70 mt-1">
             {isAr
-              ? 'رحلة تفاعلية استكشافية قاعة وراء قاعة داخل المتحف المصري بالتحرير'
-              : 'Interactive room-by-room tour inside the Egyptian Museum Tahrir'}
+              ? 'رحلة تفاعلية استكشافية قاعة وراء قاعة داخل المتحف المصري بالتحرير بصور فوتوغرافية حقيقية موثقة'
+              : 'Interactive room-by-room tour inside the Egyptian Museum Tahrir with verified real photography'}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-[#D4AF37] text-[#090B0F]'
                 : 'bg-[#151922] text-[#F5EFE2] border border-[#2A3447] hover:border-[#D4AF37]/50'
@@ -201,8 +178,9 @@ export const MuseumTourSection: React.FC = () => {
           </button>
           {activeHallId && (
             <button
+              type="button"
               onClick={() => setActiveTab('tour')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'tour'
                   ? 'bg-[#D4AF37] text-[#090B0F]'
                   : 'bg-[#151922] text-[#F5EFE2] border border-[#2A3447] hover:border-[#D4AF37]/50'
@@ -211,16 +189,6 @@ export const MuseumTourSection: React.FC = () => {
               {isAr ? 'جولة القاعة الحالية' : 'Current Hall Tour'}
             </button>
           )}
-          <button
-            onClick={() => setActiveTab('admin')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'admin'
-                ? 'bg-[#D4AF37] text-[#090B0F]'
-                : 'bg-[#151922] text-[#F5EFE2] border border-[#2A3447] hover:border-[#D4AF37]/50'
-            }`}
-          >
-            {isAr ? 'إدارة القاعات (Cloud Admin)' : 'Tour Admin'}
-          </button>
         </div>
       </div>
 
@@ -229,24 +197,31 @@ export const MuseumTourSection: React.FC = () => {
         <div className="space-y-8">
           {/* Hero Banner */}
           <div className="relative rounded-2xl overflow-hidden border border-[#D4AF37]/40 bg-[#12161F] p-8 md:p-12 shadow-2xl">
-            <div className="absolute inset-0 bg-cover bg-center opacity-25" style={{ backgroundImage: `url('https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Egyptian_Museum_Cairo_2015.jpg/1280px-Egyptian_Museum_Cairo_2015.jpg')` }} />
+            <div className="absolute inset-0 opacity-25 pointer-events-none">
+              <SafeImage
+                src="/site-photos/egyptian-museum-tahrir.jpg"
+                alt={isAr ? 'المتحف المصري بالتحرير' : 'Egyptian Museum Tahrir'}
+                className="w-full h-full object-cover"
+              />
+            </div>
             <div className="absolute inset-0 bg-gradient-to-r from-[#090B0F] via-[#090B0F]/90 to-transparent" />
             <div className="relative z-10 max-w-2xl space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-semibold">
                 <Sparkles className="w-4 h-4" />
-                <span>{isAr ? 'تجربة رقمية متحفية فاخرة' : 'Immersive Museum Experience'}</span>
+                <span>{isAr ? 'تجربة رقمية متحفية حقيقية موثقة' : 'Verified Real Museum Photography'}</span>
               </div>
               <h1 className="text-3xl md:text-5xl font-bold text-[#F5EFE2]">
                 {isAr ? 'اكتشف قاعات ومقتنيات المتحف المصري' : 'Discover Museum Halls & Artifacts'}
               </h1>
               <p className="text-base text-[#F5EFE2]/80 leading-relaxed">
                 {isAr
-                  ? `يتيح لك هذا القسم استكشاف ${allHalls.length} قاعات رئيسية موثقة في المتحف المصري بالتحرير، مع معارض صور مستقلة وأهم القطع الأثرية لكل قاعة.`
-                  : `Explore ${allHalls.length} verified main halls in the Tahrir Museum with dedicated photo galleries and highlighted artifacts.`}
+                  ? `يتيح لك هذا القسم استكشاف ${allHalls.length} قاعات رئيسية موثقة في المتحف المصري بالتحرير، مع معارض صور حقيقية وأهم القطع الأثرية لكل قاعة.`
+                  : `Explore ${allHalls.length} verified main halls in the Tahrir Museum with dedicated real photo galleries and highlighted artifacts.`}
               </p>
               <button
+                type="button"
                 onClick={() => handleSelectHall(allHalls[0].id)}
-                className="px-6 py-3 rounded-xl bg-[#D4AF37] text-[#090B0F] font-bold shadow-lg shadow-[#D4AF37]/20 hover:bg-[#C5A028] transition-all flex items-center gap-2"
+                className="px-6 py-3 rounded-xl bg-[#D4AF37] text-[#090B0F] font-bold shadow-lg shadow-[#D4AF37]/20 hover:bg-[#C5A028] transition-all flex items-center gap-2 cursor-pointer"
               >
                 <Compass className="w-5 h-5" />
                 <span>{isAr ? 'ابدأ الجولة الافتراضية' : 'Start Virtual Tour'}</span>
@@ -269,11 +244,13 @@ export const MuseumTourSection: React.FC = () => {
                 >
                   <div className="relative h-52 overflow-hidden bg-black">
                     <SafeImage
-                      src={hall.coverImage}
+                      src={resolveSafeImageUrl(hall.coverImage, hall.photos[0]?.src) ?? '/site-photos/egyptian-museum-tahrir.jpg'}
+                      fallbackSrc="/site-photos/egyptian-museum-tahrir.jpg"
                       alt={hall.name[lang]}
+                      contextLabel={`hall:${hall.id}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent opacity-80" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#151922] via-transparent to-transparent opacity-80 pointer-events-none" />
                     <span className="absolute top-3 right-3 bg-black/70 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-[#D4AF37] border border-[#D4AF37]/30">
                       {isAr ? `قاعة ${hall.number || idx + 1}` : `Hall ${hall.number || idx + 1}`}
                     </span>
@@ -318,17 +295,19 @@ export const MuseumTourSection: React.FC = () => {
 
               <div className="flex items-center gap-3">
                 <button
+                  type="button"
                   onClick={handlePrevHall}
                   disabled={currentHallIndex === 0}
-                  className="px-4 py-2 rounded-xl bg-[#1A202C] border border-[#2A3447] text-[#F5EFE2] text-xs font-bold disabled:opacity-40 hover:border-[#D4AF37] transition-all flex items-center gap-1"
+                  className="px-4 py-2 rounded-xl bg-[#1A202C] border border-[#2A3447] text-[#F5EFE2] text-xs font-bold disabled:opacity-40 hover:border-[#D4AF37] transition-all flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronRight className="w-4 h-4" />
                   <span>{isAr ? 'القاعة السابقة' : 'Previous Hall'}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleNextHall}
                   disabled={currentHallIndex === allHalls.length - 1}
-                  className="px-4 py-2 rounded-xl bg-[#D4AF37] text-[#090B0F] text-xs font-bold disabled:opacity-40 hover:bg-[#C5A028] transition-all flex items-center gap-1"
+                  className="px-4 py-2 rounded-xl bg-[#D4AF37] text-[#090B0F] text-xs font-bold disabled:opacity-40 hover:bg-[#C5A028] transition-all flex items-center gap-1 cursor-pointer"
                 >
                   <span>{isAr ? 'القاعة التالية' : 'Next Hall'}</span>
                   <ChevronLeft className="w-4 h-4" />
@@ -359,55 +338,70 @@ export const MuseumTourSection: React.FC = () => {
             </div>
             <div
               onClick={() => {
-                setLightboxPhotos(currentHall.photos);
-                setLightboxIndex(0);
-                setLightboxOpen(true);
+                if (currentHall.photos.length > 0) {
+                  setLightboxPhotos(currentHall.photos);
+                  setLightboxIndex(0);
+                  setLightboxOpen(true);
+                }
               }}
               className="relative rounded-xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl cursor-pointer group h-64"
             >
-              <SafeImage src={currentHall.coverImage} alt={currentHall.name[lang]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <SafeImage
+                src={resolveSafeImageUrl(currentHall.coverImage, currentHall.photos[0]?.src) ?? '/site-photos/egyptian-museum-tahrir.jpg'}
+                fallbackSrc="/site-photos/egyptian-museum-tahrir.jpg"
+                alt={currentHall.name[lang]}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <span className="px-3 py-1.5 rounded-lg bg-black/80 text-[#D4AF37] text-xs font-bold border border-[#D4AF37]/40">
-                  {isAr ? 'تكبير الصورة 🔍' : 'Zoom Image 🔍'}
+                  {isAr ? 'تكبير الصورة' : 'Zoom Image'}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Hall Photo Gallery */}
-          <div>
-            <h3 className="text-2xl font-bold text-[#F5EFE2] mb-6 flex items-center gap-2">
-              <ImageIcon className="w-6 h-6 text-[#D4AF37]" />
-              {isAr ? 'معرض صور القاعة' : 'Hall Photo Gallery'} ({currentHall.photos.length})
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {currentHall.photos.map((photo, idx) => (
-                <div
-                  key={photo.id}
-                  onClick={() => {
-                    setLightboxPhotos(currentHall.photos);
-                    setLightboxIndex(idx);
-                    setLightboxOpen(true);
-                  }}
-                  className="bg-[#151922] border border-[#2A3447] rounded-xl overflow-hidden hover:border-[#D4AF37]/50 transition-all cursor-pointer group flex flex-col shadow-lg"
-                >
-                  <div className="relative h-48 overflow-hidden bg-black">
-                    <SafeImage src={photo.src} alt={photo.title[lang]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  </div>
-                  <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
-                    <div>
-                      <h4 className="font-bold text-[#F5EFE2] text-sm line-clamp-1 group-hover:text-[#D4AF37]">{photo.title[lang]}</h4>
-                      <p className="text-xs text-[#F5EFE2]/70 line-clamp-2 mt-1">{photo.description[lang]}</p>
+          {currentHall.photos.length > 0 && (
+            <div>
+              <h3 className="text-2xl font-bold text-[#F5EFE2] mb-6 flex items-center gap-2">
+                <ImageIcon className="w-6 h-6 text-[#D4AF37]" />
+                {isAr ? 'معرض صور القاعة' : 'Hall Photo Gallery'} ({currentHall.photos.length})
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {currentHall.photos.map((photo, idx) => (
+                  <div
+                    key={photo.id}
+                    onClick={() => {
+                      setLightboxPhotos(currentHall.photos);
+                      setLightboxIndex(idx);
+                      setLightboxOpen(true);
+                    }}
+                    className="bg-[#151922] border border-[#2A3447] rounded-xl overflow-hidden hover:border-[#D4AF37]/50 transition-all cursor-pointer group flex flex-col shadow-lg"
+                  >
+                    <div className="relative h-48 overflow-hidden bg-black">
+                      <SafeImage
+                        src={photo.src}
+                        fallbackSrc={currentHall.coverImage}
+                        alt={photo.title[lang]}
+                        contextLabel={`hall-photo:${photo.id}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
-                    <div className="pt-2 border-t border-[#2A3447] flex items-center justify-between text-xs text-[#F5EFE2]/50">
-                      <span>{photo.attribution}</span>
-                      <span className="text-[#D4AF37]">{isAr ? 'تكبير' : 'Zoom'}</span>
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+                      <div>
+                        <h4 className="font-bold text-[#F5EFE2] text-sm line-clamp-1 group-hover:text-[#D4AF37]">{photo.title[lang]}</h4>
+                        <p className="text-xs text-[#F5EFE2]/70 line-clamp-2 mt-1">{photo.description[lang]}</p>
+                      </div>
+                      <div className="pt-2 border-t border-[#2A3447] flex items-center justify-between text-xs text-[#F5EFE2]/50">
+                        <span className="truncate">{photo.attribution}</span>
+                        <span className="text-[#D4AF37] shrink-0">{isAr ? 'تكبير' : 'Zoom'}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Hall Artifacts Showcase */}
           {currentHall.artifacts.length > 0 && (
@@ -424,7 +418,13 @@ export const MuseumTourSection: React.FC = () => {
                     className="bg-[#151922] border border-[#2A3447] rounded-2xl overflow-hidden hover:border-[#D4AF37]/60 transition-all cursor-pointer group flex flex-col shadow-xl"
                   >
                     <div className="relative h-52 overflow-hidden bg-black">
-                      <SafeImage src={art.image} alt={art.name[lang]} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <SafeImage
+                        src={art.image}
+                        fallbackSrc={currentHall.coverImage}
+                        alt={art.name[lang]}
+                        contextLabel={`tour-artifact:${art.id}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     </div>
                     <div className="p-6 flex-1 flex flex-col justify-between space-y-3">
                       <div>
@@ -434,7 +434,7 @@ export const MuseumTourSection: React.FC = () => {
                       </div>
                       <div className="pt-3 border-t border-[#2A3447] flex items-center justify-between text-xs text-[#D4AF37]">
                         <span>{art.discoveryLocation[lang]}</span>
-                        <span className="font-bold underline">{isAr ? 'التفاصيل 🔍' : 'Details 🔍'}</span>
+                        <span className="font-bold underline">{isAr ? 'التفاصيل' : 'Details'}</span>
                       </div>
                     </div>
                   </div>
@@ -442,131 +442,6 @@ export const MuseumTourSection: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {/* TAB 3: ADMIN PANEL */}
-      {activeTab === 'admin' && (
-        <div className="space-y-8 max-w-4xl mx-auto">
-          <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-6 md:p-8">
-            <div className="flex items-center gap-3 mb-6">
-              <Shield className="w-8 h-8 text-[#D4AF37]" />
-              <div>
-                <h2 className="text-2xl font-bold text-[#F5EFE2]">
-                  {isAr ? 'لوحة إدارة القاعات (Cloud Admin)' : 'Museum Tour Admin Panel'}
-                </h2>
-                <p className="text-sm text-[#F5EFE2]/70">
-                  {isAr ? 'أضف قاعات جديدة للمتحف وستحفظ سحابياً (Firestore) لجميع الزوار.' : 'Add new museum halls saved to cloud Firestore for all visitors.'}
-                </p>
-              </div>
-            </div>
-
-            {adminMsg && (
-              <div className="p-4 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/40 text-[#D4AF37] text-sm mb-6 flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                <span>{adminMsg}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleAddCloudHall} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                    {isAr ? 'اسم القاعة بالعربية *' : 'Hall Name (Arabic) *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newHallNameAr}
-                    onChange={(e) => setNewHallNameAr(e.target.value)}
-                    placeholder="مثال: قاعة المومياوات الملكية"
-                    className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                    {isAr ? 'اسم القاعة بالإنجليزية' : 'Hall Name (English)'}
-                  </label>
-                  <input
-                    type="text"
-                    value={newHallNameEn}
-                    onChange={(e) => setNewHallNameEn(e.target.value)}
-                    placeholder="e.g. Royal Mummies Hall"
-                    className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                  {isAr ? 'رابط صورة الغلاف المباشر (URL) *' : 'Cover Image URL *'}
-                </label>
-                <input
-                  type="url"
-                  required
-                  value={newHallCover}
-                  onChange={(e) => setNewHallCover(e.target.value)}
-                  placeholder="https://upload.wikimedia.org/..."
-                  className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#F5EFE2]/80 mb-1">
-                  {isAr ? 'وصف القاعة التاريخي' : 'Hall Description'}
-                </label>
-                <textarea
-                  rows={3}
-                  value={newHallDescAr}
-                  onChange={(e) => setNewHallDescAr(e.target.value)}
-                  placeholder={isAr ? 'اكتب نبذة تاريخية موثقة عن هذه القاعة...' : 'Write verified historical notes...'}
-                  className="w-full bg-[#1A202C] border border-[#2A3447] rounded-xl px-4 py-2.5 text-[#F5EFE2] focus:outline-none focus:border-[#D4AF37]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-3 rounded-xl bg-[#D4AF37] text-[#090B0F] font-bold shadow-lg shadow-[#D4AF37]/20 hover:bg-[#C5A028] transition-all flex items-center justify-center gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                <span>{isAr ? 'حفظ ونشر القاعة سحابياً' : 'Publish Hall to Cloud'}</span>
-              </button>
-            </form>
-          </div>
-
-          {/* Custom Cloud Halls List */}
-          <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-6 md:p-8">
-            <h3 className="text-xl font-bold text-[#F5EFE2] mb-4 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-[#D4AF37]" />
-              {isAr ? 'القاعات المضافة سحابياً' : 'Cloud Added Halls'} ({customHalls.length})
-            </h3>
-            {loadingCloud ? (
-              <p className="text-sm text-[#F5EFE2]/60">{isAr ? 'جاري التحميل...' : 'Loading...'}</p>
-            ) : customHalls.length === 0 ? (
-              <p className="text-sm text-[#F5EFE2]/60">
-                {isAr ? 'لا توجد قاعات مضافة سحابياً حالياً.' : 'No cloud halls added yet.'}
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {customHalls.map((hall) => (
-                  <div key={hall.id} className="bg-[#1A202C] border border-[#2A3447] rounded-xl p-4 flex items-center gap-4">
-                    <SafeImage src={hall.coverImage} alt={hall.name[lang]} className="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-[#F5EFE2] text-sm truncate">{hall.name[lang]}</h4>
-                      <p className="text-xs text-[#F5EFE2]/60 truncate mt-1">{hall.era[lang]}</p>
-                    </div>
-                    <button
-                      onClick={() => handleDeleteCloudHall(hall.id)}
-                      className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
-                      title={isAr ? 'حذف القاعة' : 'Delete hall'}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       )}
 
@@ -580,15 +455,21 @@ export const MuseumTourSection: React.FC = () => {
                 <h2 className="text-2xl font-bold text-[#F5EFE2] mt-1">{selectedArtifact.name[lang]}</h2>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedArtifact(null)}
-                className="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-[#D9CEB8] hover:border-[#D4AF37]"
+                className="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-[#D9CEB8] hover:border-[#D4AF37] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="aspect-[16/10] rounded-xl overflow-hidden border border-white/10">
-              <SafeImage src={selectedArtifact.image} alt={selectedArtifact.name[lang]} className="w-full h-full object-cover" />
+              <SafeImage
+                src={selectedArtifact.image}
+                fallbackSrc={currentHall?.coverImage}
+                alt={selectedArtifact.name[lang]}
+                className="w-full h-full object-contain bg-[#090B0F]"
+              />
             </div>
 
             <dl className="divide-y divide-white/10 text-sm">
@@ -600,6 +481,12 @@ export const MuseumTourSection: React.FC = () => {
                 <dt className="text-[#8E826D]">{isAr ? 'مكان الاكتشاف' : 'Discovery Site'}</dt>
                 <dd className="col-span-2 text-[#F5EFE2]">{selectedArtifact.discoveryLocation[lang]}</dd>
               </div>
+              {selectedArtifact.license && (
+                <div className="py-2.5 grid grid-cols-3 gap-2">
+                  <dt className="text-[#8E826D]">{isAr ? 'الترخيص' : 'License'}</dt>
+                  <dd className="col-span-2 text-[#F5EFE2]">{selectedArtifact.license}</dd>
+                </div>
+              )}
             </dl>
 
             <div className="space-y-1.5">

@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Compass, Cpu, Gamepad2, Landmark, Layers, MapPin, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Compass, Cpu, Gamepad2, Landmark, MapPin, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { UI_COPY } from '../i18n/translations';
 import { ERAS } from '../data/eras';
 import { ARCHAEOLOGICAL_SITES } from '../data/sites';
 import { HISTORICAL_FIGURES } from '../data/figures';
-import { MUSEUM_ARTIFACTS, MUSEUM_HALLS } from '../data/museum';
+import { MUSEUM_ARTIFACTS } from '../data/museum';
 import { SafeImage } from '../components/SafeImage';
+import { HieroglyphGlyph } from '../components/HieroglyphGlyph';
 
 export const HomePage: React.FC = () => {
   const { lang, navigate, progress } = useApp();
@@ -89,8 +90,9 @@ export const HomePage: React.FC = () => {
                 className="relative w-full max-w-md aspect-[3/4] rounded-2xl overflow-hidden border border-[#D4AF37]/40 shadow-2xl bg-gradient-to-b from-[#151922] to-[#0A0D14] group"
               >
                 <SafeImage
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Tutankhamun_mask_-_Egyptian_Museum.jpg/800px-Tutankhamun_mask_-_Egyptian_Museum.jpg"
+                  src="/era-photos/new-kingdom/04-tutankhamun-mask.jpg"
                   alt={lang === 'ar' ? 'قناع الملك توت عنخ آمون الذهبي الأصلي' : 'Original Golden Mask of King Tutankhamun'}
+                  priority={true}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-6">
@@ -239,47 +241,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section: Virtual 3D Museum Spotlight */}
-      <section className="mx-auto max-w-[1280px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#D4AF37]/25 bg-[#10141D] overflow-hidden items-stretch">
-          <div className="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#E5C158]">
-              <Layers className="w-4 h-4" aria-hidden="true" />
-              <span>{lang === 'ar' ? '7 قاعات متخصصة · WebGL 3D + لوحات موثقة' : '7 Curated Halls · WebGL 3D & Archival Plates'}</span>
-            </div>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#F5EFE2]">
-              {UI_COPY.homeSections.museumTitle[lang]}
-            </h2>
-            <p className="text-sm sm:text-base text-[#BCAE93] leading-relaxed">
-              {UI_COPY.homeSections.museumDesc[lang]}
-            </p>
-            <div className="grid grid-cols-2 gap-3 text-xs text-[#D9CEB8] pt-1">
-              {MUSEUM_HALLS.slice(0, 4).map((hall) => (
-                <div key={hall.id} className="border border-white/10 rounded-lg px-3 py-2 bg-white/[0.02]">
-                  {hall.name[lang]}
-                </div>
-              ))}
-            </div>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => navigate('museum')}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] px-5 py-2.5 text-sm font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors cursor-pointer"
-              >
-                <span>{lang === 'ar' ? 'ادخل المتحف الافتراضي' : 'Enter 3D Museum'}</span>
-                <ArrowIcon className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          <div className="lg:col-span-6 min-h-[280px]">
-            <SafeImage
-              src="/src/assets/images/museum_tut_mask_1796815644812.jpg"
-              alt={lang === 'ar' ? 'قناع توت عنخ آمون الذهبي في قاعة عرض مظلمة' : 'Golden mask of Tutankhamun in museum showcase'}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
 
       {/* Section: AI Historian & Egypt Quest Two-Column Feature */}
       <section className="mx-auto max-w-[1280px] px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
@@ -343,7 +304,7 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-white/10 bg-[#11151E] overflow-hidden items-stretch">
           <div className="lg:col-span-5 min-h-[260px]">
             <SafeImage
-              src="/src/assets/images/cairo_islamic_citadel_1796815646921.jpg"
+              src="/era-photos/islamic/06-citadel-of-saladin.jpg"
               alt={lang === 'ar' ? 'قلعة صلاح الدين والقاهرة التاريخية' : 'Cairo Citadel and Historic Cairo skyline'}
               className="w-full h-full object-cover"
             />
@@ -373,6 +334,49 @@ export const HomePage: React.FC = () => {
                 <span>{lang === 'ar' ? 'السياحة الثقافية والمسارات' : 'Cultural Itineraries'}</span>
               </button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section: Learn Ancient Egyptian Hieroglyphs Spotlight */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#14130E] via-[#11151E] to-[#0B0E16] overflow-hidden items-stretch">
+          <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center space-y-5">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5C158]">
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {lang === 'ar'
+                  ? '«اكتشف لغة المصريين القدماء واقرأ أسرار نقوشهم بنفسك»'
+                  : '“Discover the language of the ancient Egyptians and read their inscriptions yourself”'}
+              </span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#F5EFE2]">
+              {UI_COPY.homeSections.hieroglyphsTitle[lang]}
+            </h2>
+            <p className="text-sm sm:text-base text-[#BCAE93] leading-relaxed">
+              {UI_COPY.homeSections.hieroglyphsDesc[lang]}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => navigate('hieroglyphs')}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#D4AF37] px-6 py-2.5 text-sm font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors cursor-pointer"
+              >
+                <span>{lang === 'ar' ? 'ابدأ تعلم الهيروغليفية' : 'Open Hieroglyphs Academy'}</span>
+                <ArrowIcon className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#D4AF37]/30 bg-[#090B0F]/70 px-4 py-2 text-[#E5C158]">
+                <HieroglyphGlyph glyph="𓋹𓈖𓐍" size="sm" />
+                <span className="font-mono-num text-xs text-[#D9CEB8]">ꜥnḫ · mdw-nṯr</span>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5 min-h-[240px]">
+            <SafeImage
+              src="/era-photos/ptolemaic/05-rosetta-stone.jpg"
+              alt={lang === 'ar' ? 'حجر رشيد ونقوش الهيروغليفية' : 'The Rosetta Stone hieroglyphic inscription'}
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </section>

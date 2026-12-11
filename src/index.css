@@ -22,6 +22,12 @@
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  .font-hieroglyph {
+    font-family: 'Noto Sans Egyptian Hieroglyphs', 'Segoe UI Historic', 'Apple Symbols', sans-serif;
+    font-variant-ligatures: none;
+    line-height: 1.25;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

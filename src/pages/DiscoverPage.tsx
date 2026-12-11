@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
-  Box,
   Compass,
   ExternalLink,
   Landmark,
   MapPin,
   MoveHorizontal,
   Sun,
+  Video,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ARCHAEOLOGICAL_SITES } from '../data/sites';
@@ -21,7 +21,7 @@ const PANORAMIC_SCENES = [
       ar: 'اسحب الشريط أو حرّك المؤشر أفقيًا لاستعراض الهضبة الشرقية والغربية للجيزة.',
       en: 'Adjust the horizon control to pan across the eastern and western Giza vistas.',
     },
-    image: '/src/assets/images/hero_egypt_panorama_1796815644182.jpg',
+    image: '/era-photos/old-kingdom/01-giza-pyramids.jpg',
     siteId: 'giza-pyramids',
   },
   {
@@ -31,7 +31,7 @@ const PANORAMIC_SCENES = [
       ar: '134 عمودًا حجريًا شاهقًا تتخللها إضاءة الشمس عبر النوافذ الحجرية العليا.',
       en: '134 monumental sandstone columns illuminated through clerestory stone grilles.',
     },
-    image: '/src/assets/images/karnak_hypostyle_1796815644898.jpg',
+    image: '/era-photos/new-kingdom/01-karnak-hypostyle.jpg',
     siteId: 'karnak-temple',
   },
   {
@@ -41,7 +41,7 @@ const PANORAMIC_SCENES = [
       ar: 'تماثيل رمسيس الثاني المنحوتة في صخر النوبة والمنقولة لإنقاذها مع اليونسكو.',
       en: 'Colossal rock-cut statues relocated above Lake Nasser with UNESCO.',
     },
-    image: '/src/assets/images/abu_simbel_facade_1796815645433.jpg',
+    image: '/era-photos/new-kingdom/03-abu-simbel-ramesses.jpg',
     siteId: 'abu-simbel',
   },
 ];
@@ -66,8 +66,8 @@ export const DiscoverPage: React.FC = () => {
         </h1>
         <p className="text-sm text-[#BCAE93] max-w-2xl">
           {lang === 'ar'
-            ? 'دليل ثقافي موثوق للسياح والزوار بالعربية والإنجليزية: مسارات مقترحة، دليل المتاحف الكبرى، مستعرض بانورامي تفاعلي، وروابط للمتحف الافتراضي والخريطة.'
-            : 'Curated multi-day itineraries, national museum directory, interactive panoramic explorer, and direct connections to our 3D Museum and Map.'}
+            ? 'دليل ثقافي موثوق للسياح والزوار بالعربية والإنجليزية: مسارات مقترحة، دليل المتاحف الكبرى، مستعرض بانورامي تفاعلي، وروابط للجولة الافتراضية بالمتحف والخريطة.'
+            : 'Curated multi-day itineraries, national museum directory, interactive panoramic explorer, and direct connections to our Matterport Virtual Tour and Map.'}
         </p>
       </div>
 
@@ -217,8 +217,8 @@ export const DiscoverPage: React.FC = () => {
             onClick={() => navigate('museum')}
             className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-4 py-2 text-xs font-semibold text-[#E5C158] hover:bg-[#D4AF37]/20 cursor-pointer"
           >
-            <Box className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'دخول المتحف الافتراضي ثلاثي الأبعاد' : 'Enter 3D Virtual Museum'}</span>
+            <Video className="w-4 h-4" />
+            <span>{lang === 'ar' ? 'الجولة الافتراضية الحقيقية (Matterport)' : 'Real Virtual Tour (Matterport)'}</span>
           </button>
         </div>
 

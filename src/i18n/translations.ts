@@ -8,19 +8,19 @@ export interface NavItem {
 export const PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: { ar: 'الرئيسية', en: 'Home' } },
   { id: 'academy', label: { ar: 'الأكاديمية', en: 'Academy' } },
-  { id: 'museum', label: { ar: 'المتحف 3D', en: '3D Museum' } },
+  { id: 'museum', label: { ar: 'الجولة الافتراضية', en: 'Virtual Tour' } },
   { id: 'map', label: { ar: 'الخريطة', en: 'Map' } },
   { id: 'historian', label: { ar: 'المؤرخ الذكي', en: 'AI Historian' } },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
+  { id: 'hieroglyphs', label: { ar: 'أكاديمية الهيروغليفية', en: 'Hieroglyphs Academy' } },
   { id: 'timeline', label: { ar: 'الخط الزمني', en: 'Timeline' } },
   { id: 'kings', label: { ar: 'الملوك والشخصيات', en: 'Kings & Figures' } },
   { id: 'galleries', label: { ar: 'معارض الصور', en: 'Galleries' } },
   { id: 'images-library', label: { ar: 'مكتبة الصور والوزارة', en: 'Monuments Catalog' } },
   { id: 'quest', label: { ar: 'مغامرات عبر الزمن', en: 'Egypt Quest' } },
   { id: 'discover', label: { ar: 'السياحة الثقافية', en: 'Discover Egypt' } },
-  { id: 'about', label: { ar: 'من نحن والتوثيق', en: 'About & Docs' } },
 ];
 
 export const ALL_NAV: NavItem[] = [...PRIMARY_NAV, ...SECONDARY_NAV];
@@ -56,11 +56,11 @@ export const UI_COPY = {
       en: 'Discover a Civilization That Inspired the World',
     },
     subtitle: {
-      ar: 'منصة تفاعلية متكاملة تجمع بين أكاديمية التاريخ الموثق، المتحف الافتراضي ثلاثي الأبعاد، الخريطة الأثرية، المؤرخ الذكي، والمغامرات التعليمية.',
-      en: 'An interactive digital museum uniting a verified historical academy, 3D virtual halls, an archaeological map, an AI historian, and educational quests.',
+      ar: 'منصة تفاعلية متكاملة تجمع بين أكاديمية التاريخ الموثق، الجولة الافتراضية الحقيقية للمتحف المصري، الخريطة الأثرية، المؤرخ الذكي، والمغامرات التعليمية.',
+      en: 'An interactive digital portal uniting a verified historical academy, the official Egyptian Museum virtual tour, an archaeological map, an AI historian, and educational quests.',
     },
     ctaPrimary: { ar: 'ابدأ رحلتك', en: 'Start Your Journey' },
-    ctaSecondary: { ar: 'استكشف المتحف', en: 'Explore the Museum' },
+    ctaSecondary: { ar: 'الجولة الافتراضية (Matterport)', en: 'Virtual Tour (Matterport)' },
   },
   homeSections: {
     landmarksTitle: { ar: 'أبرز المعالم المصرية', en: 'Iconic Egyptian Landmarks' },
@@ -73,10 +73,10 @@ export const UI_COPY = {
       ar: 'رحلة متصلة من مصر قبل الأسرات حتى العصور الإسلامية والحديثة.',
       en: 'A continuous journey from Predynastic Egypt to Islamic and Modern eras.',
     },
-    museumTitle: { ar: 'المتحف المصري الافتراضي ثلاثي الأبعاد', en: 'Virtual 3D Egyptian Museum' },
+    museumTitle: { ar: 'الجولة الافتراضية الحقيقية (Matterport)', en: 'Real Virtual Tour (Matterport)' },
     museumDesc: {
-      ar: 'سبع قاعات متخصصة تجمع بين النماذج الهندسية التفاعلية واللوحات الأرشيفية الموثقة.',
-      en: 'Seven curated halls combining interactive 3D reconstructions and documented archival plates.',
+      ar: 'تجول افتراضياً بالكامل داخل قاعات ومجموعة الملك توت عنخ آمون في المتحف المصري بالتحرير عبر تقنية Matterport العالمية.',
+      en: 'Tour immersive exhibition spaces and the Tutankhamun collection inside the Egyptian Museum in Tahrir via Matterport.',
     },
     historianTitle: { ar: 'المؤرخ الذكي – AI HISTORIAN', en: 'AI Historian' },
     historianDesc: {
@@ -92,6 +92,14 @@ export const UI_COPY = {
     discoverDesc: {
       ar: 'خريطة تفاعلية دقيقة للمحافظات والمواقع ومسارات سياحية ثقافية بالعربية والإنجليزية.',
       en: 'Interactive archaeological map and curated cultural itineraries in Arabic and English.',
+    },
+    hieroglyphsTitle: {
+      ar: 'أكاديمية الهيروغليفية',
+      en: 'Learn Ancient Egyptian Hieroglyphs',
+    },
+    hieroglyphsDesc: {
+      ar: 'اكتشف لغة المصريين القدماء واقرأ أسرار نقوشهم بنفسك عبر منهج متدرج، قاموس علامات غاردنر، معمل كتابة تفاعلي، واختبارات موثقة.',
+      en: 'Learn Ancient Egyptian hieroglyphs from zero to reading real temple inscriptions with a structured curriculum, Gardiner sign dictionary, writing lab, and quizzes.',
     },
     statsTitle: { ar: 'محتوى المنصة بالأرقام', en: 'Platform Scope in Verified Numbers' },
   },

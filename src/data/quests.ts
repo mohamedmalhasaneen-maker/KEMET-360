@@ -57,7 +57,7 @@ export interface ArtifactIdentifyChallenge {
 export const IDENTIFY_ARTIFACT_CHALLENGES: ArtifactIdentifyChallenge[] = [
   {
     id: 'id-tut-mask',
-    image: '/src/assets/images/museum_tut_mask_1796815644812.jpg',
+    image: '/era-photos/new-kingdom/04-tutankhamun-mask.jpg',
     glyphHint: '𓇋𓏠𓈖𓏏𓅱𓏏𓋹',
     clue: {
       ar: 'مصنوعة من الذهب المطعم باللازورد والعقيق، عُثر عليها داخل مقبرة KV62 بوادي الملوك.',
@@ -87,7 +87,7 @@ export const IDENTIFY_ARTIFACT_CHALLENGES: ArtifactIdentifyChallenge[] = [
   },
   {
     id: 'id-rosetta',
-    image: '/src/assets/images/rosetta_hieroglyphs_1796815645929.jpg',
+    image: '/era-photos/ptolemaic/05-rosetta-stone.jpg',
     glyphHint: '𓇳𓋹𓆓𓏏',
     clue: {
       ar: 'لوحة من الجرانوديوريت الداكن تحوي نصًا واحدًا بثلاثة خطوط من عام 196 ق.م.',
@@ -117,7 +117,7 @@ export const IDENTIFY_ARTIFACT_CHALLENGES: ArtifactIdentifyChallenge[] = [
   },
   {
     id: 'id-abu-simbel',
-    image: '/src/assets/images/abu_simbel_facade_1796815645433.jpg',
+    image: '/era-photos/new-kingdom/03-abu-simbel-ramesses.jpg',
     glyphHint: '𓇳𓄊𓌷𓂝𓏏',
     clue: {
       ar: 'أربعة تماثيل ضخمة منحوتة في الصخر بالنوبة تتعامد الشمس على قدس أقداسها مرتين كل عام.',

@@ -19,7 +19,7 @@ export const CULTURAL_ITINERARIES: CulturalItinerary[] = [
       ar: 'ابدأ الزيارات الصباحية عند الساعة 8:00 لتجنب ذروة الحرارة، وتأكد من حجز التذاكر عبر المنصات الرسمية.',
       en: 'Arrive at 8:00 AM for cooler morning light and book museum tickets via official ministry portals.',
     },
-    image: '/src/assets/images/hero_egypt_panorama_1796815644182.jpg',
+    image: '/era-photos/old-kingdom/01-giza-pyramids.jpg',
   },
   {
     id: 'upper-egypt-route',
@@ -40,7 +40,7 @@ export const CULTURAL_ITINERARIES: CulturalItinerary[] = [
       ar: 'أفضل موسم للزيارة من أكتوبر إلى أبريل، مع اصطحاب مياه وقبعة شمسية وأحذية مريحة للمشي.',
       en: 'Best visited October–April; bring sun protection, water, and comfortable walking footwear.',
     },
-    image: '/src/assets/images/abu_simbel_facade_1796815645433.jpg',
+    image: '/era-photos/new-kingdom/03-abu-simbel-ramesses.jpg',
   },
   {
     id: 'historic-cairo-walk',
@@ -59,6 +59,6 @@ export const CULTURAL_ITINERARIES: CulturalItinerary[] = [
       ar: 'يُراعى ارتداء ملابس محتشمة عند دخول المساجد والكنائس التاريخية واحترام مواعيد الشعائر.',
       en: 'Dress modestly when entering historic mosques and churches and respect active worship schedules.',
     },
-    image: '/src/assets/images/cairo_islamic_citadel_1796815646921.jpg',
+    image: '/era-photos/islamic/06-citadel-of-saladin.jpg',
   },
 ];
