@@ -368,15 +368,15 @@ export const HistorianPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-10">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
+      <div className="kemet-card-lapis rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-medium text-[#60A5FA]">
-            {lang === 'ar' ? 'باحث تاريخي مدعوم بـ Gemini API' : 'AI HISTORIAN · Server-Side Historical Research'}
+          <div className="text-xs font-semibold text-[#60A5FA]">
+            {lang === 'ar' ? 'KEMET 360 · باحث تاريخي مدعوم بـ Gemini API' : 'AI HISTORIAN · Server-Side Historical Research'}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
             {lang === 'ar' ? 'المؤرخ الذكي — AI HISTORIAN' : 'AI Historian Research Studio'}
           </h1>
-          <p className="text-sm text-[#BCAE93]">
+          <p className="text-sm text-[#D9CEB8]">
             {lang === 'ar'
               ? 'اسأل عن العصور والملوك والمعالم، أو ارفع صورة أثرية للتحليل المبدئي مع التمييز الصارم بين الحقائق الموثقة والنظريات العلمية.'
               : 'Explore dynasties, monuments, or upload an artifact image for cautious analysis distinguishing confirmed facts from scholarly theories.'}

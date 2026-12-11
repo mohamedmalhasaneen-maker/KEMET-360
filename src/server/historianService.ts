@@ -12,8 +12,19 @@ const MODEL_COOLDOWN_MS = 120_000;
 const modelCooldownUntil = new Map<string, number>();
 
 export function getAiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  const apiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.API_KEY ||
+    ''
+  ).trim();
+
+  if (
+    !apiKey ||
+    apiKey === 'MY_GEMINI_API_KEY' ||
+    apiKey === 'your_api_key_here' ||
+    apiKey === 'AI_STUDIO_API_KEY'
+  ) {
     return null;
   }
   return new GoogleGenAI({

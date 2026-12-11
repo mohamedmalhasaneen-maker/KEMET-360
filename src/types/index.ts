@@ -68,6 +68,8 @@ export interface HistoricalEra {
   quiz: QuizQuestion[];
 }
 
+export type FigureCategory = 'king' | 'queen' | 'statesman' | 'general' | 'scholar' | 'architect' | 'priest';
+
 export interface HistoricalFigure {
   id: string;
   name: BilingualText;
@@ -76,11 +78,18 @@ export interface HistoricalFigure {
   eraLabel: BilingualText;
   dynasty: BilingualText;
   reignPeriod: BilingualText;
+  category: FigureCategory;
+  chronOrder: number;
+  summary?: BilingualText;
   achievements: BilingualText[];
   majorEvents: BilingualText[];
   monuments: BilingualText[];
   sources: string[];
   image?: string;
+  sourceName?: BilingualText;
+  sourceUrl?: string;
+  license?: string;
+  isDisputed?: boolean;
   cartoucheGlyphs: string;
 }
 
