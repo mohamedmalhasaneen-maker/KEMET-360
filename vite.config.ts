@@ -15,14 +15,14 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'offline.html'],
         manifest: {
           id: '/',
-          name: 'KEMET 360 — بوابتك لاكتشاف الحضارة المصرية',
-          short_name: 'KEMET 360',
+          name: 'EGYPT 360 — بوابتك لاكتشاف الحضارة المصرية',
+          short_name: 'EGYPT 360',
           description:
             'منصة رقمية تفاعلية لاستكشاف الحضارة المصرية عبر الجولة الافتراضية للمتحف المصري والأكاديمية والمؤرخ الذكي والخريطة الأثرية.',
           start_url: '/',
           scope: '/',
           display: 'standalone',
-          background_color: '#06070B',
+          background_color: '#090B0F',
           theme_color: '#D4AF37',
           lang: 'ar',
           dir: 'rtl',
@@ -49,7 +49,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff2}'],
-          globIgnores: ['era-photos/**', 'site-photos/**', 'museum-photos/**', 'models/**', 'draco/**'],
+          globIgnores: ['era-photos/**', 'site-photos/**', 'museum-photos/**'],
           navigateFallback: 'index.html',
           navigateFallbackDenylist: [/^\/api\//],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -57,18 +57,6 @@ export default defineConfig(() => {
             {
               urlPattern: /^\/api\//,
               handler: 'NetworkOnly',
-            },
-            {
-              urlPattern: /^\/(?:models|draco)\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'kemet360-3d-assets',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 90,
-                },
-                cacheableResponse: { statuses: [0, 200] },
-              },
             },
             {
               urlPattern: /^\/(?:era-photos|site-photos|museum-photos)\/.*/i,

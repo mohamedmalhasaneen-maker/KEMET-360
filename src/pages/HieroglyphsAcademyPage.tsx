@@ -621,12 +621,12 @@ export const HieroglyphsAcademyPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12 space-y-10">
       {/* Hero Section: Monumental Overview + Real Rosetta Stone Photograph + Progress */}
-      <section className="kemet-card-sandstone rounded-2xl overflow-hidden">
+      <section className="rounded-2xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#121622] via-[#0D1018] to-[#090B0F] overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5C158] tracking-wide">
-                <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Sparkles className="w-4 h-4 shrink-0" />
                 <span>
                   {lang === 'ar'
                     ? 'أكاديمية الهيروغليفية | Learn Ancient Egyptian Hieroglyphs'
@@ -652,10 +652,10 @@ export const HieroglyphsAcademyPage: React.FC = () => {
             </div>
 
             {/* Learner Progress Indicator + CTA */}
-            <div className="rounded-xl border border-[#D4AF37]/25 bg-[#090C12]/85 p-4 sm:p-5 space-y-4">
+            <div className="rounded-xl border border-white/10 bg-[#090C12]/80 p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <div className="text-xs text-[#9C8F77]">
+                  <div className="text-xs text-[#8E826D]">
                     {lang === 'ar' ? 'مستوى المتعلم الحالي' : 'Current Learner Rank'}
                   </div>
                   <div className="text-sm sm:text-base font-bold text-[#F5EFE2]">
@@ -682,7 +682,7 @@ export const HieroglyphsAcademyPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openLesson(resumeLessonObj)}
-                  className="kemet-btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-2.5 text-sm font-bold text-[#090B0F] hover:bg-[#E5C158] transition-colors cursor-pointer"
                 >
                   <span>
                     {completedCount > 0

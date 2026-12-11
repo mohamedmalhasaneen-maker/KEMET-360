@@ -79,17 +79,17 @@ export const ImagesLibraryPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-[#F5EFE2] pb-24 pt-14 px-4 md:px-8">
+    <div className="min-h-screen bg-[#090B0F] text-[#F5EFE2] pb-24 pt-24 px-4 md:px-8">
       {/* Hero Section */}
-      <div className="max-w-7xl mx-auto text-center mb-10 kemet-card rounded-2xl p-7 sm:p-10">
-        <div className="inline-flex items-center gap-2 text-[#E5C158] text-xs sm:text-sm font-semibold mb-3">
-          <Building2 className="w-4 h-4" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto text-center mb-12">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-sm mb-4">
+          <Building2 className="w-4 h-4" />
           <span>{isAr ? 'مرجع الموقع الرسمي لوزارة السياحة والآثار المصرية' : 'Official Ministry of Tourism & Antiquities Reference'}</span>
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#F5EFE2] mb-4">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-[#F5EFE2] mb-4">
           {isAr ? 'مكتبة الصور والفهرس الأثري الموثق' : 'Official Monument & Image Library Catalog'}
         </h1>
-        <p className="text-base sm:text-lg text-[#D9CEB8] max-w-3xl mx-auto leading-relaxed">
+        <p className="text-lg text-[#F5EFE2]/70 max-w-3xl mx-auto leading-relaxed">
           {isAr
             ? 'فهرس رقمي شامل يربط الآثار والمتاحف والمعالم المصرية بالبوابة الرسمية للوزارة (egymonuments.gov.eg) مع الالتزام التام بسياسات حقوق الملكية الفكرية وتراخيص الاستخدام.'
             : 'Comprehensive digital catalog referencing the official Egyptian Ministry portal with strict compliance to copyright and licensing policies.'}
@@ -97,15 +97,15 @@ export const ImagesLibraryPage: React.FC = () => {
       </div>
 
       {/* Copyright Notice Banner */}
-      <div className="max-w-7xl mx-auto mb-10 kemet-card-sandstone rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6">
+      <div className="max-w-7xl mx-auto mb-10 bg-[#151922] border border-[#D4AF37]/40 rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-center gap-6">
         <div className="p-4 rounded-xl bg-[#D4AF37]/10 text-[#D4AF37]">
-          <ShieldAlert className="w-8 h-8 flex-shrink-0" aria-hidden="true" />
+          <ShieldAlert className="w-8 h-8 flex-shrink-0" />
         </div>
         <div className="flex-1 space-y-2">
           <h3 className="font-bold text-[#F5EFE2] text-lg">
             {isAr ? 'تنبيه قانوني وحقوق الملكية الفكرية (وزارة السياحة والآثار)' : 'Legal & Copyright Notice (Ministry Policy)'}
           </h3>
-          <p className="text-sm text-[#D9CEB8] leading-relaxed">
+          <p className="text-sm text-[#F5EFE2]/70 leading-relaxed">
             {isAr
               ? 'تشير سياسة موقع وزارة السياحة والآثار المصرية إلى أن المحتوى والصور محميان بحقوق الملكية. يعتمد هذا الفهرس على توثيق المصادر والروابط الرسمية وتراخيص الاستخدام المفتوحة (مثل المعرفة العامة و Wikimedia Commons) مع إتاحة روابط البوابة الأصلية للمراجعة الرسمية.'
               : 'Ministry policies protect official imagery. This catalog documents official source URLs and open-licensed archival alternatives while pointing to the primary portal.'}
@@ -115,16 +115,16 @@ export const ImagesLibraryPage: React.FC = () => {
           href="https://egymonuments.gov.eg/ar/"
           target="_blank"
           rel="noopener noreferrer"
-          className="kemet-btn-gold px-5 py-3 rounded-xl font-bold text-xs flex items-center gap-2 whitespace-nowrap"
+          className="px-5 py-3 rounded-xl bg-[#D4AF37] text-[#090B0F] font-bold text-xs hover:bg-[#C5A028] transition-colors flex items-center gap-2 whitespace-nowrap"
         >
           <span>{isAr ? 'زيارة موقع الوزارة الرسمي' : 'Visit Official Portal'}</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
+          <ExternalLink className="w-4 h-4" />
         </a>
       </div>
 
       {/* Search & Filters */}
       <div className="max-w-7xl mx-auto space-y-6 mb-12">
-        <div className="kemet-card flex flex-col md:flex-row gap-4 items-center justify-between p-4 rounded-2xl">
+        <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-[#12161F] p-4 rounded-2xl border border-[#D4AF37]/20">
           <div className="relative w-full md:w-96">
             <Search className="absolute right-3 top-3.5 w-5 h-5 text-[#F5EFE2]/40" />
             <input

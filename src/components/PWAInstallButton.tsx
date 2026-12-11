@@ -40,7 +40,7 @@ export const PWAInstallButton: React.FC = () => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
             <div className="w-full max-w-sm rounded-xl border border-[#D4AF37]/30 bg-[#121620] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#E5C158]">
-                {lang === 'ar' ? 'تثبيت KEMET 360 على iPhone / iPad' : 'Install KEMET 360 on iOS'}
+                {lang === 'ar' ? 'تثبيت EGYPT 360 على iPhone / iPad' : 'Install EGYPT 360 on iOS'}
               </h3>
               <p className="text-sm text-[#D9CEB8] leading-relaxed">
                 {lang === 'ar'

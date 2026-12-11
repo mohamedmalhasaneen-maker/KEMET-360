@@ -85,36 +85,36 @@ export const AcademyPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-10">
       {/* Academy Header & Student Level Summary */}
-      <div className="kemet-card rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-semibold text-[#E5C158]">
-            {lang === 'ar' ? 'موسوعة الحضارة المصرية الموثقة · KEMET 360' : 'Documented Encyclopedia of Egyptian Civilization · KEMET 360'}
+          <div className="text-xs font-medium text-[#E5C158]">
+            {lang === 'ar' ? 'موسوعة الحضارة المصرية الموثقة' : 'Documented Encyclopedia of Egyptian Civilization'}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
             {lang === 'ar' ? 'أكاديمية الحضارة المصرية' : 'Egyptian Civilization Academy'}
           </h1>
-          <p className="text-sm text-[#D9CEB8]">
+          <p className="text-sm text-[#BCAE93]">
             {lang === 'ar'
               ? `ادرس العصور التاريخية الـ${ERAS.length} بمصادر أكاديمية وصور أثرية حقيقية موثقة، واختبر معرفتك لتحصل على شهادة إتمام.`
               : `Study all ${ERAS.length} historical eras with academic sources and verified archival photography, complete assessments, and earn certificates.`}
           </p>
         </div>
 
-        <div className="kemet-card-sandstone rounded-xl px-5 py-4 flex flex-wrap items-center gap-6 shrink-0">
+        <div className="rounded-xl border border-[#D4AF37]/30 bg-[#11151E] px-5 py-4 flex flex-wrap items-center gap-6 shrink-0">
           <div>
-            <div className="text-xs text-[#9C8F77]">{lang === 'ar' ? 'مستوى الطالب' : 'Scholar Rank'}</div>
+            <div className="text-xs text-[#8E826D]">{lang === 'ar' ? 'مستوى الطالب' : 'Scholar Rank'}</div>
             <div className="text-sm font-bold text-[#E5C158]">{studentRank[lang]}</div>
           </div>
-          <div className="h-8 w-px bg-[#D4AF37]/20 hidden sm:block" />
+          <div className="h-8 w-px bg-white/10 hidden sm:block" />
           <div>
-            <div className="text-xs text-[#9C8F77]">{lang === 'ar' ? 'العصور المكتملة' : 'Completed Eras'}</div>
+            <div className="text-xs text-[#8E826D]">{lang === 'ar' ? 'العصور المكتملة' : 'Completed Eras'}</div>
             <div className="font-mono-num text-base font-bold text-[#F5EFE2]">
               {progress.completedEras.length} / {ERAS.length}
             </div>
           </div>
-          <div className="h-8 w-px bg-[#D4AF37]/20 hidden sm:block" />
+          <div className="h-8 w-px bg-white/10 hidden sm:block" />
           <div>
-            <div className="text-xs text-[#9C8F77]">XP</div>
+            <div className="text-xs text-[#8E826D]">XP</div>
             <div className="font-mono-num text-base font-bold text-[#60A5FA]">{progress.xp}</div>
           </div>
         </div>
@@ -484,7 +484,7 @@ export const AcademyPage: React.FC = () => {
         >
           <div className="max-w-xl w-full rounded-2xl border-2 border-[#D4AF37] bg-[#0F131C] p-8 text-center space-y-5 shadow-2xl">
             <div className="text-xs font-mono-num tracking-widest text-[#E5C158]">
-              KEMET 360 · CIVILIZATION ACADEMY
+              EGYPT 360 · CIVILIZATION ACADEMY
             </div>
             <h2 className="font-display text-3xl font-bold text-[#F5EFE2]">
               {lang === 'ar' ? 'شهادة إتمام دراسة عصر تاريخي' : 'Certificate of Historical Mastery'}

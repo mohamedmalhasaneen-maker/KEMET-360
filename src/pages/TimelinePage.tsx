@@ -27,15 +27,12 @@ export const TimelinePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-8">
-      <div className="kemet-card rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
         <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-[#E5C158]">
-            {lang === 'ar' ? 'KEMET 360 · الخط الزمني الملكي' : 'KEMET 360 · Royal Chronology'}
-          </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
             {lang === 'ar' ? 'الخط الزمني الذكي للحضارة المصرية' : 'Interactive Historical Timeline'}
           </h1>
-          <p className="text-sm text-[#D9CEB8]">
+          <p className="text-sm text-[#BCAE93]">
             {lang === 'ar'
               ? 'تنقل عبر سبعة آلاف عام من 5500 ق.م حتى العصر الحاضر، واضغط على أي فترة لاستكشاف تفاصيلها.'
               : 'Navigate seven millennia from 5500 BCE to the present. Zoom and select any period for detailed dossiers.'}

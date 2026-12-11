@@ -100,14 +100,14 @@ export const MapPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-8">
       {/* Header */}
-      <div className="kemet-card rounded-2xl p-6 sm:p-8 space-y-2 border-[#14B8A6]/35">
-        <div className="text-xs font-semibold text-[#2DD4BF]">
-          KEMET 360 · خريطة مصر الجغرافية بالأقمار الصناعية
+      <div className="space-y-2 border-b border-white/10 pb-6">
+        <div className="text-xs font-medium text-[#E5C158]">
+          EXPLORE EGYPT · خريطة مصر الجغرافية بالأقمار الصناعية
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
           {lang === 'ar' ? 'اكتشف مصر والمواقع الأثرية' : 'Explore Egypt – Satellite Archaeological Map'}
         </h1>
-        <p className="text-sm text-[#D9CEB8] max-w-3xl">
+        <p className="text-sm text-[#BCAE93] max-w-3xl">
           {lang === 'ar'
             ? 'خريطة جغرافية حقيقية لمصر بصور الأقمار الصناعية (Esri World Imagery) وطبقة OpenStreetMap للأسماء والطرق، تتيح استكشاف المواقع الأثرية بإحداثياتها الدقيقة ومساراتها الجغرافية وربطها مباشرة بالعصور التاريخية.'
             : 'Real interactive satellite map of Egypt powered by Esri World Imagery and OpenStreetMap overlays, linking verified monument coordinates directly to Historical Eras and Timeline dossiers.'}

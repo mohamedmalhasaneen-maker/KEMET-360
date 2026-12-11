@@ -22,24 +22,14 @@ export const Header: React.FC = () => {
         setMoreOpen(false);
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMoreOpen(false);
-        setMobileOpen(false);
-      }
-    };
     document.addEventListener('mousedown', onDocClick);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      document.removeEventListener('keydown', onKeyDown);
-    };
+    return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
   const isSecondaryActive = SECONDARY_NAV.some((item) => item.id === currentPage);
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-[#D4AF37]/30 bg-[#07090F]/92 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.85)]">
+    <header className="sticky top-0 z-40 h-16 border-b border-[#D4AF37]/20 bg-[#090B0F]/95">
       <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6">
         {/* Zone 1: Single-line Brand Wordmark */}
         <button
@@ -48,7 +38,7 @@ export const Header: React.FC = () => {
             navigate('home');
             setMobileOpen(false);
           }}
-          className="font-display text-xl font-bold tracking-wider bg-gradient-to-r from-[#FFF0B8] via-[#E5C158] to-[#C69B2B] bg-clip-text text-transparent hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+          className="font-display text-xl font-bold tracking-wider text-[#E5C158] hover:text-[#F5EFE2] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {UI_COPY.brand}
         </button>

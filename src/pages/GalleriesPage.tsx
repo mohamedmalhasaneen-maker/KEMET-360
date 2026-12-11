@@ -49,11 +49,11 @@ export const GalleriesPage: React.FC = () => {
             title: norm.title,
             description: norm.description,
             periodOrDate: normalizeBilingualText(data.periodOrDate, 'صورة أرشيفية موثقة', 'Verified archival photo'),
-            sourceName: normalizeBilingualText(data.sourceName, 'موسوعة KEMET 360', 'KEMET 360 Encyclopedia'),
+            sourceName: normalizeBilingualText(data.sourceName, 'موسوعة EGYPT 360', 'EGYPT 360 Encyclopedia'),
             sourceUrl: norm.sourceUrl,
             license: norm.license,
             licenseUrl: norm.licenseUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
-            attribution: norm.attribution || 'KEMET 360 Archive',
+            attribution: norm.attribution || 'EGYPT 360 Archive',
           });
         });
         if (active) setCustomPhotos(items);
@@ -85,17 +85,17 @@ export const GalleriesPage: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen text-[#F5EFE2] pb-24 pt-14 px-4 md:px-8">
+    <div className="min-h-screen bg-[#090B0F] text-[#F5EFE2] pb-24 pt-20 px-4 md:px-8">
       {/* Hero Section */}
-      <div className="max-w-7xl mx-auto text-center mb-12 kemet-card rounded-2xl p-7 sm:p-10">
-        <div className="inline-flex items-center gap-2 text-[#E5C158] text-xs sm:text-sm font-semibold mb-3">
-          <Sparkles className="w-4 h-4" aria-hidden="true" />
+      <div className="max-w-7xl mx-auto text-center mb-12">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-sm mb-4">
+          <Sparkles className="w-4 h-4" />
           <span>{isAr ? 'الموسوعة البصرية ومعارض الآثار الكبرى' : 'Visual Encyclopedia & Monument Galleries'}</span>
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#F5EFE2] mb-4">
-          {isAr ? 'KEMET 360 — معرض الصور والموسوعة الأثرية' : 'KEMET 360 — Photo Galleries & Encyclopedia'}
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-[#F5EFE2] mb-4">
+          {isAr ? 'EGYPT 360 — معرض الصور والموسوعة الأثرية' : 'EGYPT 360 — Photo Galleries & Encyclopedia'}
         </h1>
-        <p className="text-base sm:text-lg text-[#D9CEB8] max-w-3xl mx-auto">
+        <p className="text-lg text-[#F5EFE2]/70 max-w-3xl mx-auto">
           {isAr
             ? 'موسوعة بصرية شاملة تضم أكثر من 15 معلماً أثرياً رئيسياً بأرشيف فوتوغرافي حقيقي، وقاعات المتحف المصري بالتحرير.'
             : 'A comprehensive visual encyclopedia featuring 15+ major monuments with authentic photography and Tahrir Museum halls.'}
@@ -104,27 +104,25 @@ export const GalleriesPage: React.FC = () => {
         {/* Tab Switcher */}
         <div className="flex flex-wrap justify-center gap-3 mt-8">
           <button
-            type="button"
             onClick={() => setActiveTab('tahrir')}
-            className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 ${
               activeTab === 'tahrir'
-                ? 'kemet-btn-gold font-bold'
-                : 'kemet-btn-outline'
+                ? 'bg-[#D4AF37] text-[#090B0F] shadow-lg shadow-[#D4AF37]/20 font-bold'
+                : 'bg-[#151922] text-[#F5EFE2] border border-[#D4AF37]/20 hover:bg-[#1C212D]'
             }`}
           >
-            <Layers className="w-5 h-5" aria-hidden="true" />
+            <Layers className="w-5 h-5" />
             <span>{isAr ? 'المتحف المصري بالتحرير (القاعات)' : 'Egyptian Museum Tahrir'}</span>
           </button>
           <button
-            type="button"
             onClick={() => setActiveTab('monuments')}
-            className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-6 py-3 rounded-xl font-medium transition-all flex items-center gap-2 ${
               activeTab === 'monuments'
-                ? 'kemet-btn-gold font-bold'
-                : 'kemet-btn-outline'
+                ? 'bg-[#D4AF37] text-[#090B0F] shadow-lg shadow-[#D4AF37]/20 font-bold'
+                : 'bg-[#151922] text-[#F5EFE2] border border-[#D4AF37]/20 hover:bg-[#1C212D]'
             }`}
           >
-            <MapPin className="w-5 h-5" aria-hidden="true" />
+            <MapPin className="w-5 h-5" />
             <span>{isAr ? 'موسوعة المعالم الأثرية (15+ معلم)' : 'Monuments Encyclopedia'}</span>
           </button>
         </div>
@@ -135,7 +133,7 @@ export const GalleriesPage: React.FC = () => {
         {/* TAB 1: TAHRIR MUSEUM INTERIOR HALLS */}
         {activeTab === 'tahrir' && (
           <div className="space-y-8">
-            <div className="kemet-card-sandstone rounded-2xl p-6 md:p-8 relative overflow-hidden">
+            <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-6 md:p-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
                 <div className="lg:col-span-2 space-y-4">

@@ -185,22 +185,22 @@ export const QuestPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-10">
       {/* Header & Player Telemetry */}
-      <div className="kemet-card rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-semibold text-[#E5C158]">
-            {lang === 'ar' ? 'التعليم بالتلعيب — 5 ألعاب معرفية موثقة' : 'KEMET QUEST · Gamified Historical Learning'}
+          <div className="text-xs font-medium text-[#E5C158]">
+            {lang === 'ar' ? 'التعليم بالتلعيب — 5 ألعاب معرفية موثقة' : 'EGYPT QUEST · Gamified Historical Learning'}
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
-            {lang === 'ar' ? 'مغامرات عبر الزمن — KEMET QUEST' : 'KEMET QUEST: Interactive Challenges'}
+            {lang === 'ar' ? 'مغامرات عبر الزمن — EGYPT QUEST' : 'EGYPT QUEST: Interactive Challenges'}
           </h1>
-          <p className="text-sm text-[#D9CEB8]">
+          <p className="text-sm text-[#BCAE93]">
             {lang === 'ar'
               ? 'اجمع نقاط الخبرة XP، افتح الشارات الملكية والشهادات، وتابع تقدمك مباشرة دون الحاجة لتسجيل حساب.'
               : 'Earn XP through 5 knowledge-driven games, unlock badges and certificates, and track your progress directly without an account.'}
           </p>
         </div>
 
-        <div className="kemet-card-sandstone rounded-xl p-4 min-w-[280px] space-y-2">
+        <div className="rounded-xl border border-[#D4AF37]/30 bg-[#11151E] p-4 min-w-[280px] space-y-2">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-[#E5C158]">{progress.displayName}</span>
             <span className="font-mono-num text-[#F5EFE2]">
