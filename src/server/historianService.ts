@@ -4,6 +4,7 @@ import type {
   HistorianChatInput,
   HistorianMode,
 } from '../utils/historianValidation.ts';
+import { HISTORIAN_KNOWLEDGE_BASE } from '../data/historianKnowledge.ts';
 
 const PRIMARY_FAST_MODEL = 'gemini-3.5-flash-lite';
 const SECONDARY_FAST_MODEL = 'gemini-4-hydrogen';
@@ -12,8 +13,19 @@ const MODEL_COOLDOWN_MS = 120_000;
 const modelCooldownUntil = new Map<string, number>();
 
 export function getAiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  const apiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.API_KEY ||
+    ''
+  ).trim();
+
+  if (
+    !apiKey ||
+    apiKey === 'MY_GEMINI_API_KEY' ||
+    apiKey === 'your_api_key_here' ||
+    apiKey === 'AI_STUDIO_API_KEY'
+  ) {
     return null;
   }
   return new GoogleGenAI({
@@ -34,27 +46,52 @@ export function detectResponseLanguage(prompt: string, fallbackLang: AppLang): A
   return fallbackLang;
 }
 
-export function buildSystemInstruction(mode: HistorianMode, lang: AppLang): string {
+function retrieveRagContext(prompt: string, lang: AppLang): string {
+  const q = prompt.toLowerCase();
+  const matches = HISTORIAN_KNOWLEDGE_BASE.filter(
+    (item) =>
+      item.title.ar.toLowerCase().includes(q) ||
+      item.title.en.toLowerCase().includes(q) ||
+      item.content.ar.toLowerCase().includes(q) ||
+      item.content.en.toLowerCase().includes(q) ||
+      q.includes(item.category)
+  );
+  const selected = matches.length > 0 ? matches.slice(0, 3) : HISTORIAN_KNOWLEDGE_BASE.slice(0, 2);
+
+  return selected
+    .map(
+      (rec) =>
+        `[Verified Source Archive: ${rec.sourceName[lang]}]\n- ${rec.title[lang]}: ${rec.content[lang]}`
+    .trim()
+    )
+    .join('\n\n');
+}
+
+export function buildSystemInstruction(prompt: string, mode: HistorianMode, lang: AppLang): string {
   const languageDirective =
     lang === 'ar'
-      ? 'أجب باللغة العربية الفصحى الواضحة والمباشرة.'
-      : 'Respond in clear, direct English.';
+      ? 'أجب باللغة العربية الفصحى الواضحة والمنظمة.'
+      : 'Respond in clear, structured English.';
 
   const depthDirective =
     mode === 'academic'
-      ? 'Use concise academic precision (dynasties, consensus date ranges, materials, scholarly references) in ~220-350 words.'
-      : 'Be direct, structured, and accessible (~130-240 words) without unnecessary filler.';
+      ? 'Use concise academic precision (dynasties, consensus date ranges, materials, scholarly authorities) in ~220-350 words.'
+      : 'Be direct, engaging, and accessible (~130-240 words) without unnecessary filler.';
+
+  const ragContext = retrieveRagContext(prompt, lang);
 
   return [
-    'You are AI Historian (المؤرخ الذكي) for KEMET 360 / EGYPT 360, specializing in Egyptian civilization, dynasties, rulers, monuments, and artifacts.',
+    'You are AI Historian (المؤرخ الذكي) for KEMET 360 / EGYPT 360, specializing in ancient Egyptian civilization, dynasties, monarchs, monuments, daily life, religion, and artifacts.',
     languageDirective,
     depthDirective,
+    'Mandatory Scholarly Ground-Truth Context:',
+    ragContext,
     'Rules:',
     '1. Never invent dates, rulers, inscriptions, museum IDs, or references. If reliable info is unavailable, state that clearly.',
     '2. Clearly separate verified historical facts from scholarly theories/hypotheses when discussing debated topics.',
     '3. For uploaded images: describe visible details first, label possible identifications cautiously, and note when in-person inspection is required.',
-    '4. Cite real authorities when relevant (e.g., Egyptian Ministry of Tourism and Antiquities, UNESCO, Griffith Institute Oxford, Ian Shaw, Toby Wilkinson, Barry Kemp) in a brief Sources section.',
-  ].join('\n');
+    '4. Cite real authorities when relevant (Egyptian Ministry of Tourism and Antiquities, UNESCO, Griffith Institute Oxford, Ian Shaw, Toby Wilkinson, Barry Kemp) in a brief Sources section.',
+  ].join('\n\n');
 }
 
 function sleep(ms: number): Promise<void> {
@@ -141,8 +178,8 @@ export function formatReadableAiError(err: unknown, lang: AppLang): { status: nu
       status: 503,
       message:
         lang === 'ar'
-          ? 'تعذر التحقق من صلاحية الاتصال بخدمة الذكاء الاصطناعي على الخادم.'
-          : 'Unable to authenticate the AI research service on the server.',
+          ? 'تعذر التحقق من صلاحية مفتاح API لخدمة المؤرخ الذكي على الخادم.'
+          : 'Unable to authenticate the AI research service API key on the server.',
     };
   }
   if (raw.includes('resource_exhausted') || raw.includes('429')) {
@@ -176,7 +213,7 @@ export function formatReadableAiError(err: unknown, lang: AppLang): { status: nu
     status: 502,
     message:
       lang === 'ar'
-        ? 'تعذر إتمام سؤالك حاليًا. يرجى المحاولة مرة أخرى.'
+        ? 'تعذر إتمام سؤالك التاريخي حاليًا. يرجى المحاولة مرة أخرى.'
         : 'Unable to complete your historical query right now. Please try again.',
   };
 }
@@ -187,11 +224,11 @@ export async function runHistorianChat(
   timeoutMs = 25_000,
 ): Promise<{ answer: string; mode: HistorianMode; lang: AppLang; model: string }> {
   const responseLang = detectResponseLanguage(input.prompt, input.lang);
-  const systemInstruction = buildSystemInstruction(input.mode, responseLang);
+  const systemInstruction = buildSystemInstruction(input.prompt, input.mode, responseLang);
   const contents = buildContents(input);
   const models = getOrderedModels(false);
-  const attempts = [models[0], models[1], models[0], models[0]];
-  const backoffMs = [0, 0, 350, 850];
+  const attempts = [models[0], models[1], models[0]];
+  const backoffMs = [0, 350, 800];
 
   let lastError: unknown = null;
   for (let i = 0; i < attempts.length; i++) {
@@ -232,11 +269,11 @@ export async function runHistorianChatStream(
   timeoutMs = 25_000,
 ): Promise<{ answer: string; mode: HistorianMode; lang: AppLang; model: string }> {
   const responseLang = detectResponseLanguage(input.prompt, input.lang);
-  const systemInstruction = buildSystemInstruction(input.mode, responseLang);
+  const systemInstruction = buildSystemInstruction(input.prompt, input.mode, responseLang);
   const contents = buildContents(input);
   const models = getOrderedModels(false);
-  const attempts = [models[0], models[1], models[0], models[0]];
-  const backoffMs = [0, 0, 350, 850];
+  const attempts = [models[0], models[1], models[0]];
+  const backoffMs = [0, 350, 800];
 
   let lastError: unknown = null;
   for (let i = 0; i < attempts.length; i++) {
@@ -291,12 +328,12 @@ export async function runHistorianQuiz(
   const responseLang = detectResponseLanguage(topic, lang);
   const prompt =
     responseLang === 'ar'
-      ? `أنشئ اختبارًا تعليميًا من 4 أسئلة اختيار من متعدد موثقة تاريخيًا حول: "${topic}". يجب أن تكون كل الإجابات والتواريخ دقيقة ومستندة للمصادر التاريخية المعروفة.`
+      ? `أنشئ اختبارًا تعليميًا من 4 أسئلة اختيار من متعدد موثقة تاريخياً حول: "${topic}". يجب أن تكون كل الإجابات والتواريخ دقيقة ومستندة للمصادر التاريخية المعروفة.`
       : `Create a 4-question historically verified multiple-choice quiz about: "${topic}". All dates, rulers, and explanations must strictly reflect mainstream historical scholarship.`;
 
   const models = getOrderedModels(false);
-  const attempts = [models[0], models[1], models[0], models[0]];
-  const backoffMs = [0, 0, 350, 850];
+  const attempts = [models[0], models[1], models[0]];
+  const backoffMs = [0, 350, 800];
   let lastError: unknown = null;
 
   for (let i = 0; i < attempts.length; i++) {

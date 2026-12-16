@@ -209,7 +209,7 @@ const GEM_INTERIOR_PHOTOS: EraPhoto[] = [
 ];
 
 export const MuseumPage: React.FC = () => {
-  const { lang } = useApp();
+  const { lang, setPauseBackground3D } = useApp();
   const isAr = lang === 'ar';
 
   const [activeTab, setActiveTab] = useState<TourZoneId>('matterport');
@@ -228,6 +228,12 @@ export const MuseumPage: React.FC = () => {
 
   const activeZoneIndex = TOUR_ZONES.findIndex((z) => z.id === activeTab);
   const activeZone = TOUR_ZONES[activeZoneIndex] ?? TOUR_ZONES[0];
+
+  // Pause background WebGL render loop while Matterport 3D tour is active for peak Matterport FPS
+  useEffect(() => {
+    setPauseBackground3D(activeTab === 'matterport');
+    return () => setPauseBackground3D(false);
+  }, [activeTab, setPauseBackground3D]);
 
   const handleRetryMatterport = useCallback(() => {
     setEmbedStatus('loading');
@@ -309,11 +315,11 @@ export const MuseumPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-6 space-y-6 pt-8 sm:pt-10 pb-20">
       {/* Virtual Tour Dashboard Header */}
-      <div className="rounded-2xl border border-[#D4AF37]/25 bg-[#10141E] p-5 sm:p-7 space-y-5 shadow-2xl">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="kemet-card rounded-2xl p-5 sm:p-7 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#D4AF37]/20 pb-5">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 text-[#E5C158] text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isAr ? 'لوحة الجولة الافتراضية الحقيقية · KEMET 360' : 'Virtual Tour Dashboard · KEMET 360'}</span>
             </div>
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#F5EFE2]">
@@ -398,13 +404,13 @@ export const MuseumPage: React.FC = () => {
       {/* ZONE 1: TAHRIR MATTERPORT VIRTUAL TOUR */}
       {activeTab === 'matterport' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-[#12161F] border border-[#D4AF37]/30 rounded-2xl p-5 sm:p-7 space-y-5 shadow-2xl">
+          <div className="kemet-card rounded-2xl p-5 sm:p-7 space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#D4AF37]/10 text-[#D4AF37] text-xs font-semibold mb-2">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {isAr ? 'الجولة الافتراضية الرسمية — المتحف المصري بالتحرير (توت عنخ آمون)' : 'Official Tahrir Museum Virtual Tour (Tutankhamun)'}
-                </span>
+                <div className="inline-flex items-center gap-1.5 text-[#E5C158] text-xs font-semibold mb-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isAr ? 'الجولة الافتراضية الرسمية — المتحف المصري بالتحرير (توت عنخ آمون)' : 'Official Tahrir Museum Virtual Tour (Tutankhamun)'}</span>
+                </div>
                 <h2 className="text-xl sm:text-3xl font-bold text-[#F5EFE2]">
                   {isAr ? 'جولة Matterport الافتراضية التفاعلية 360°' : 'Interactive Matterport 360° Virtual Tour'}
                 </h2>

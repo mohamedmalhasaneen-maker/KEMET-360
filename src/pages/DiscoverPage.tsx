@@ -57,14 +57,14 @@ export const DiscoverPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 space-y-14">
       {/* Header */}
-      <div className="space-y-2 border-b border-white/10 pb-6">
-        <div className="text-xs font-medium text-[#E5C158]">
-          {lang === 'ar' ? 'DISCOVER EGYPT · دليل الزوار الدولي ثنائي اللغة' : 'DISCOVER EGYPT · Bilingual Cultural Tourism Guide'}
+      <div className="kemet-card rounded-2xl p-6 sm:p-8 space-y-2">
+        <div className="text-xs font-semibold text-[#E5C158]">
+          {lang === 'ar' ? 'KEMET 360 · دليل الزوار الدولي ثنائي اللغة' : 'KEMET 360 · Bilingual Cultural Tourism Guide'}
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F5EFE2]">
           {lang === 'ar' ? 'اكتشف مصر — السياحة الثقافية والمتاحف' : 'Discover Egypt: Cultural Tourism & Museums'}
         </h1>
-        <p className="text-sm text-[#BCAE93] max-w-2xl">
+        <p className="text-sm text-[#D9CEB8] max-w-2xl">
           {lang === 'ar'
             ? 'دليل ثقافي موثوق للسياح والزوار بالعربية والإنجليزية: مسارات مقترحة، دليل المتاحف الكبرى، مستعرض بانورامي تفاعلي، وروابط للجولة الافتراضية بالمتحف والخريطة.'
             : 'Curated multi-day itineraries, national museum directory, interactive panoramic explorer, and direct connections to our Matterport Virtual Tour and Map.'}

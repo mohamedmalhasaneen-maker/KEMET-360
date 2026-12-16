@@ -36,7 +36,11 @@ export const CATEGORY_LABELS: Record<SiteCategory, { ar: string; en: string }> =
 };
 
 export const UI_COPY = {
-  brand: 'EGYPT 360',
+  brand: 'KEMET 360',
+  slogan: {
+    ar: 'بوابتك لاكتشاف الحضارة المصرية',
+    en: 'Your Gateway to Discovering Egyptian Civilization',
+  },
   more: { ar: 'المزيد', en: 'Explore' },
   signIn: { ar: 'تسجيل الدخول', en: 'Sign In' },
   signOut: { ar: 'تسجيل الخروج', en: 'Sign Out' },
@@ -48,18 +52,18 @@ export const UI_COPY = {
   },
   hero: {
     kicker: {
-      ar: 'بوابة رقمية موثقة لاستكشاف سبعة آلاف عام من التاريخ',
-      en: 'A documented digital portal into seven millennia of Egyptian civilization',
+      ar: 'بوابتك لاكتشاف الحضارة المصرية',
+      en: 'Your Gateway to Discovering Egyptian Civilization',
     },
     title: {
-      ar: 'اكتشف حضارة أبهرت العالم',
-      en: 'Discover a Civilization That Inspired the World',
+      ar: 'اكتشف أسرار الحضارة التي أبهرت العالم',
+      en: 'Discover the Secrets of the Civilization That Inspired the World',
     },
     subtitle: {
-      ar: 'منصة تفاعلية متكاملة تجمع بين أكاديمية التاريخ الموثق، الجولة الافتراضية الحقيقية للمتحف المصري، الخريطة الأثرية، المؤرخ الذكي، والمغامرات التعليمية.',
-      en: 'An interactive digital portal uniting a verified historical academy, the official Egyptian Museum virtual tour, an archaeological map, an AI historian, and educational quests.',
+      ar: 'منصة رقمية غامرة تجمع بين أكاديمية التاريخ الموثق، الجولة الافتراضية الحقيقية للمتحف المصري، أكاديمية الهيروغليفية، الخريطة الأثرية، المؤرخ الذكي، والمغامرات التعليمية.',
+      en: 'An immersive digital portal uniting a verified historical academy, the official Egyptian Museum virtual tour, Hieroglyphs Academy, an archaeological map, an AI historian, and educational quests.',
     },
-    ctaPrimary: { ar: 'ابدأ رحلتك', en: 'Start Your Journey' },
+    ctaPrimary: { ar: 'ابدأ الاستكشاف', en: 'Start Exploring' },
     ctaSecondary: { ar: 'الجولة الافتراضية (Matterport)', en: 'Virtual Tour (Matterport)' },
   },
   homeSections: {
@@ -83,7 +87,7 @@ export const UI_COPY = {
       ar: 'مساعد تاريخي متخصص يفرّق بوضوح بين الحقائق التاريخية والنظريات العلمية مع تحليل الصور الأثرية.',
       en: 'A specialized history guide distinguishing verified facts from scholarly theories, with artifact image analysis.',
     },
-    questTitle: { ar: 'مغامرات عبر الزمن – EGYPT QUEST', en: 'Egypt Quest – Adventures Through Time' },
+    questTitle: { ar: 'مغامرات عبر الزمن – KEMET QUEST', en: 'Kemet Quest – Adventures Through Time' },
     questDesc: {
       ar: 'خمس ألعاب معرفية تختبر الفهم التاريخي وتمنحك نقاط XP وشارات وشهادات إتمام.',
       en: 'Five knowledge-driven games testing historical mastery with XP, badges, and certificates.',
@@ -105,12 +109,12 @@ export const UI_COPY = {
   },
   footer: {
     tagline: {
-      ar: 'EGYPT 360 — بوابة تعليمية وثقافية موثقة لاستكشاف التراث المصري.',
-      en: 'EGYPT 360 — A verified educational and cultural portal to Egyptian heritage.',
+      ar: 'KEMET 360 — بوابتك لاكتشاف الحضارة المصرية بمحتوى تاريخي موثق.',
+      en: 'KEMET 360 — Your gateway to discovering Egyptian civilization with verified heritage.',
     },
     copyright: {
-      ar: 'جميع الحقوق محفوظة © EGYPT 360',
-      en: 'All rights reserved © EGYPT 360',
+      ar: 'جميع الحقوق محفوظة © KEMET 360',
+      en: 'All rights reserved © KEMET 360',
     },
   },
 } as const;

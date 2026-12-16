@@ -9,10 +9,39 @@ import {
   signOutUser,
 } from '../firebase/service';
 import { computeLevelFromXp, computeUnlockedBadges } from '../utils/questLogic';
+import type { QualityTier } from '../three/modelRegistry';
 import type { Lang, PageId, UserProgressState } from '../types';
 
 const STORAGE_PROGRESS_KEY = 'egypt360_progress_v1';
 const STORAGE_LANG_KEY = 'egypt360_lang_v1';
+const STORAGE_REDUCED_MOTION_KEY = 'kemet360_reduced_motion_v1';
+const STORAGE_QUALITY_KEY = 'kemet360_3d_quality_v1';
+
+function readInitialQualityTier(): QualityTier {
+  try {
+    const saved = localStorage.getItem(STORAGE_QUALITY_KEY);
+    if (saved === 'high' || saved === 'balanced' || saved === 'lite' || saved === 'auto') {
+      return saved;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'auto';
+}
+
+function readInitialReducedMotion(): boolean {
+  try {
+    const saved = localStorage.getItem(STORAGE_REDUCED_MOTION_KEY);
+    if (saved === 'true') return true;
+    if (saved === 'false') return false;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+  } catch {
+    // ignore storage/media errors
+  }
+  return false;
+}
 
 const VALID_PAGES: readonly PageId[] = [
   'home',
@@ -42,7 +71,7 @@ function readPageFromHash(): PageId {
 }
 
 const DEFAULT_PROGRESS: UserProgressState = {
-  displayName: 'زائر EGYPT 360',
+  displayName: 'زائر KEMET 360',
   xp: 0,
   level: 1,
   badges: [],
@@ -93,6 +122,14 @@ interface AppContextValue {
     certificateId?: string;
   }) => Promise<void>;
   recordQuizAttempt: (eraId: string, score: number, total: number, xpEarned: number) => Promise<void>;
+  reducedMotion: boolean;
+  toggleReducedMotion: () => void;
+  qualityTier: QualityTier;
+  setQualityTier: (tier: QualityTier) => void;
+  explore3D: boolean;
+  setExplore3D: (active: boolean) => void;
+  pauseBackground3D: boolean;
+  setPauseBackground3D: (paused: boolean) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -114,6 +151,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [progress, setProgress] = useState<UserProgressState>(() => readLocalProgress());
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => readInitialReducedMotion());
+  const [qualityTier, setQualityTierState] = useState<QualityTier>(() => readInitialQualityTier());
+  const [explore3D, setExplore3D] = useState(false);
+  const [pauseBackground3D, setPauseBackground3D] = useState(false);
 
   useEffect(() => {
     testConnection();
@@ -159,6 +200,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setLangState((prev) => (prev === 'ar' ? 'en' : 'ar'));
   }, []);
 
+  const toggleReducedMotion = useCallback(() => {
+    setReducedMotion((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_REDUCED_MOTION_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const setQualityTier = useCallback((tier: QualityTier) => {
+    setQualityTierState(tier);
+    try {
+      localStorage.setItem(STORAGE_QUALITY_KEY, tier);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   useEffect(() => {
     const syncFromUrl = () => {
       setCurrentPage(readPageFromHash());
@@ -175,6 +237,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (page: PageId, opts?: { eraId?: string; siteId?: string }) => {
       if (opts?.eraId) setSelectedEraId(opts.eraId);
       if (opts?.siteId !== undefined) setSelectedSiteId(opts.siteId);
+      setExplore3D(false);
       setCurrentPage(page);
       try {
         const nextHash = page === 'home' ? '' : `#${page}`;
@@ -184,9 +247,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       } catch {
         // ignore history API errors in restricted iframes
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
     },
-    [],
+    [reducedMotion],
   );
 
   const loginWithGoogle = useCallback(async () => {
@@ -294,6 +357,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         progress,
         awardProgress,
         recordQuizAttempt,
+        reducedMotion,
+        toggleReducedMotion,
+        qualityTier,
+        setQualityTier,
+        explore3D,
+        setExplore3D,
+        pauseBackground3D,
+        setPauseBackground3D,
       }}
     >
       {children}
