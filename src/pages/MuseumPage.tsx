@@ -41,41 +41,11 @@ const TOUR_ZONES: TourZoneDef[] = [
   {
     id: 'matterport',
     badge: { ar: 'جولة 360° تفاعلية', en: '360° Interactive' },
-    label: { ar: 'جولة Matterport (التحرير)', en: 'Matterport Tour (Tahrir)' },
+    label: { ar: 'جولة المتحف الافتراضية', en: 'Virtual Museum Tour' },
     location: { ar: 'المتحف المصري بالتحرير — قاعة توت عنخ آمون', en: 'Egyptian Museum Tahrir — Tutankhamun Hall' },
     description: {
       ar: 'الجولة الافتراضية الرسمية بتقنية Matterport لمجموعة الملك توت عنخ آمون داخل المتحف المصري بالتحرير (وزارة السياحة والآثار).',
       en: 'Official Matterport 3D walkthrough of the Tutankhamun collection at the Egyptian Museum in Tahrir (Ministry of Tourism & Antiquities).',
-    },
-  },
-  {
-    id: 'tahrir-halls',
-    badge: { ar: 'جولة القاعات الموثقة', en: 'Hall Walkthrough' },
-    label: { ar: 'تجوّل داخل القاعات (التحرير)', en: 'Explore Museum Halls' },
-    location: { ar: 'الطابق الأرضي والعلوي — المتحف المصري بالتحرير', en: 'Ground & Upper Floors — Tahrir Museum' },
-    description: {
-      ar: 'جولة تفصيلية قاعة بقاعة تشمل البهو الرئيسي، صلاية نعرمر، الدولة القديمة والوسطى والحديثة، ومقتنيات يويا وتويا.',
-      en: 'Room-by-room guided tour covering the Main Atrium, Narmer Palette, Old/Middle/New Kingdoms, and Yuya & Thuya.',
-    },
-  },
-  {
-    id: 'gem-ext',
-    badge: { ar: 'الخارج والمحيط', en: 'GEM Exterior' },
-    label: { ar: 'المتحف الكبير: الخارج', en: 'GEM: Exterior Plaza' },
-    location: { ar: 'هضبة الجيزة — الواجهة والساحة الخارجية للمتحف الكبير', en: 'Giza Plateau — GEM Facade & Plaza' },
-    description: {
-      ar: 'استعراض موثق للواجهة المعمارية المثلثية للمتحف المصري الكبير (GEM) وإطلالته المباشرة على هضبة أهرامات الجيزة.',
-      en: 'Documented views of the Grand Egyptian Museum architectural facade and direct vista toward the Giza Pyramids plateau.',
-    },
-  },
-  {
-    id: 'gem-int',
-    badge: { ar: 'الداخل والكنوز', en: 'GEM Interior' },
-    label: { ar: 'المتحف الكبير: الداخل', en: 'GEM: Interior Galleries' },
-    location: { ar: 'البهو العظيم والدرج العظيم وقاعات الملك توت عنخ آمون', en: 'Great Atrium, Grand Staircase & Royal Galleries' },
-    description: {
-      ar: 'تغطية أرشيفية موثقة للمعروضات الرئيسية والكنوز الملكية المحفوظة والمخصصة للعرض في القاعات الكبرى.',
-      en: 'Verified archival photography of major royal treasures and monumental sculptures showcased across the grand museum halls.',
     },
   },
 ];

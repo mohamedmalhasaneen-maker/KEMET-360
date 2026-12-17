@@ -409,82 +409,9 @@ export const HistorianPage: React.FC = () => {
               : 'Advanced AI research engine powered by a comprehensive historical knowledge base, verified scholarly citations, and robust offline capabilities.'}
           </p>
         </div>
-
-        {/* Top Controls / Tabs */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            role="group"
-            aria-label={lang === 'ar' ? 'أقسام المؤرخ' : 'Historian sections'}
-            className="inline-flex rounded-xl border border-white/15 bg-[#11151E] p-1"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab('chat')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'chat'
-                  ? 'bg-[#D4AF37] text-[#090B0F]'
-                  : 'text-[#D9CEB8] hover:text-[#F5EFE2]'
-              }`}
-            >
-              {lang === 'ar' ? 'المحادثة الذكية' : 'AI Chat'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('offline-kb')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'offline-kb'
-                  ? 'bg-[#D4AF37] text-[#090B0F]'
-                  : 'text-[#D9CEB8] hover:text-[#F5EFE2]'
-              }`}
-            >
-              {lang === 'ar' ? 'المحتوى المخزن (Offline KB)' : 'Offline Knowledge'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('quiz')}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'quiz'
-                  ? 'bg-[#D4AF37] text-[#090B0F]'
-                  : 'text-[#D9CEB8] hover:text-[#F5EFE2]'
-              }`}
-            >
-              {lang === 'ar' ? 'الاختبارات الذكية' : 'AI Quiz'}
-            </button>
-          </div>
-
-          {/* Mode Switcher for Chat */}
-          {activeTab === 'chat' && (
-            <div
-              role="group"
-              aria-label={lang === 'ar' ? 'نمط الشرح' : 'Explanation depth'}
-              className="inline-flex rounded-xl border border-white/15 bg-[#11151E] p-1"
-            >
-              <button
-                type="button"
-                onClick={() => setMode('simple')}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  mode === 'simple'
-                    ? 'bg-[#2563EB] text-white'
-                    : 'text-[#D9CEB8] hover:text-[#F5EFE2]'
-                }`}
-              >
-                {lang === 'ar' ? 'مبسط' : 'Simple'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('academic')}
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  mode === 'academic'
-                    ? 'bg-[#2563EB] text-white'
-                    : 'text-[#D9CEB8] hover:text-[#F5EFE2]'
-                }`}
-              >
-                {lang === 'ar' ? 'أكاديمي' : 'Academic'}
-              </button>
-            </div>
-          )}
-        </div>
       </div>
+
+
 
       {/* Connectivity Banner */}
       <div
