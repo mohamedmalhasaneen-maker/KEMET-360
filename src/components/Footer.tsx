@@ -50,26 +50,7 @@ export const Footer: React.FC = () => {
                 <span>{lang === 'ar' ? 'استكشاف المعبد 3D' : 'Explore 3D Scene'}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={toggleReducedMotion}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37]/30 bg-[#0D111A] px-3 py-1.5 text-xs font-medium text-[#D9CEB8] hover:border-[#E5C158] hover:text-[#E5C158] transition-colors cursor-pointer"
-            >
-              {reducedMotion ? (
-                <Sparkles className="w-3.5 h-3.5 text-[#E5C158]" aria-hidden="true" />
-              ) : (
-                <EyeOff className="w-3.5 h-3.5 text-[#2DD4BF]" aria-hidden="true" />
-              )}
-              <span>
-                {reducedMotion
-                  ? lang === 'ar'
-                    ? 'تفعيل المشهد 3D الكامل'
-                    : 'Enable Full 3D Scene'
-                  : lang === 'ar'
-                    ? 'وضع تقليل الحركة والخفة'
-                    : 'Reduced Motion / Lite Mode'}
-              </span>
-            </button>
+
           </div>
 
           {!reducedMotion && (
